@@ -25,7 +25,7 @@ A Python prototype recorded an operation ID in SQLite before sending a message. 
 
 With one SDK retry enabled, the mock store received two requests before the first error callback. The retry arrived early for both the 3 s and 10 s delays. Both requests used the same idempotency key and returned errors.
 
-[Test and results](https://github.com/rikkoradcliff/onesend-retry-after) · [ACP #344](https://github.com/agentic-commerce-protocol/agentic-commerce-protocol/issues/344#issuecomment-7891762574) · [ACP #345](https://github.com/agentic-commerce-protocol/agentic-commerce-protocol/pull/345#issuecomment-7891800758)
+[Test and results](https://github.com/svsd-0001/onesend-retry-after) · [ACP #344](https://github.com/agentic-commerce-protocol/agentic-commerce-protocol/issues/344#issuecomment-7891762574) · [ACP #345](https://github.com/agentic-commerce-protocol/agentic-commerce-protocol/pull/345#issuecomment-7891800758)
 
 ## OpenAI Cookbook
 
