@@ -2,7 +2,7 @@
 
 **Five attempts agree. The sixth changes the answer.** A and B are two approved operations. When A returns after B, a handler that keeps only the last key assigns a third key to A.
 
-[![Six attempts for A, A, A, A, B and A. The latest-only policy produces 111123. A key per approval produces 111121.](late-retry.svg)](late-retry.json)
+[![Six attempts for A, A, A, A, B and A. The latest-only policy produces 111123. A key per approval produces 111121.](late-retry.svg?v=f0442e)](late-retry.json)
 
 [Check a trace](trace-keys.cjs) · [Example input](late-retry.json) · [Stripe experiment](#stripe-request-keys) · [Vercel experiment](#vercel-ai-sdk) · [CI runs](https://github.com/svsd-0001/agent-eval-portfolio/actions/workflows/reproduce.yml)
 

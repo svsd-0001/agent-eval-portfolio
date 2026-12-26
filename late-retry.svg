@@ -1,43 +1,43 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="501" viewBox="0 0 800 334" role="img" aria-labelledby="title description">
 <title id="title">The sixth attempt distinguishes the policies</title>
   <desc id="description">Approvals A A A A B A. Keeping only the latest key yields 1 1 1 1 2 3. Keeping a key per approval yields 1 1 1 1 2 1.</desc>
-<rect x="0" y="0" width="800" height="334" fill="#365447"/>
+<rect x="0" y="0" width="800" height="334" fill="#171717"/>
 <g font-family="ui-monospace,DejaVu Sans Mono,monospace">
-<rect x="0" y="0" width="504" height="72" fill="#B8C98A"/>
-<rect x="576" y="0" width="224" height="72" fill="#7650A8"/>
-<g transform="translate(523 15) scale(.28 .2625)"><path fill-rule="evenodd" transform="translate(0)" fill="#B8C98A" d="M36 0H62L56 35H81L87 0H113L107 35H129L124 63H102L96 97H118L113 125H91L85 160H59L65 125H40L34 160H8L14 125H-8L-3 97H19L25 63H3L8 35H30ZM51 63L45 97H70L76 63Z"/></g>
-  <text x="25" y="46" font-size="30" fill="#365447" font-weight="bold" text-anchor="start">A returns after B</text>
-  <text x="775" y="45" font-size="23" fill="#FCFDF6" font-weight="bold" text-anchor="end">6 attempts</text>
-<rect x="679" y="88" width="94" height="229" fill="#7650A8"/>
-  <text x="25" y="125" font-size="24" fill="#B8C98A" font-weight="bold" text-anchor="start">Attempt</text>
-  <text x="276" y="125" font-size="23" fill="#B8C98A" font-weight="bold" text-anchor="middle">01</text>
-  <text x="366" y="125" font-size="23" fill="#B8C98A" font-weight="bold" text-anchor="middle">02</text>
-  <text x="456" y="125" font-size="23" fill="#B8C98A" font-weight="bold" text-anchor="middle">03</text>
-  <text x="546" y="125" font-size="23" fill="#B8C98A" font-weight="bold" text-anchor="middle">04</text>
-  <text x="636" y="125" font-size="23" fill="#B8C98A" font-weight="bold" text-anchor="middle">05</text>
-  <text x="726" y="125" font-size="23" fill="#FCFDF6" font-weight="bold" text-anchor="middle">06</text>
-  <text x="25" y="179" font-size="24" fill="#B8C98A" font-weight="normal" text-anchor="start">Approval</text>
-  <text x="276" y="179" font-size="30" fill="#FCFDF6" font-weight="bold" text-anchor="middle">A</text>
-  <text x="366" y="179" font-size="30" fill="#FCFDF6" font-weight="bold" text-anchor="middle">A</text>
-  <text x="456" y="179" font-size="30" fill="#FCFDF6" font-weight="bold" text-anchor="middle">A</text>
-  <text x="546" y="179" font-size="30" fill="#FCFDF6" font-weight="bold" text-anchor="middle">A</text>
-  <text x="636" y="179" font-size="30" fill="#FCFDF6" font-weight="bold" text-anchor="middle">B</text>
-  <text x="726" y="179" font-size="30" fill="#FCFDF6" font-weight="bold" text-anchor="middle">A</text>
-  <text x="25" y="241" font-size="24" fill="#FCFDF6" font-weight="normal" text-anchor="start">Latest only</text>
-  <text x="276" y="241" font-size="30" fill="#FCFDF6" font-weight="bold" text-anchor="middle">1</text>
-  <text x="366" y="241" font-size="30" fill="#FCFDF6" font-weight="bold" text-anchor="middle">1</text>
-  <text x="456" y="241" font-size="30" fill="#FCFDF6" font-weight="bold" text-anchor="middle">1</text>
-  <text x="546" y="241" font-size="30" fill="#FCFDF6" font-weight="bold" text-anchor="middle">1</text>
-  <text x="636" y="241" font-size="30" fill="#FCFDF6" font-weight="bold" text-anchor="middle">2</text>
-  <text x="726" y="241" font-size="30" fill="#FCFDF6" font-weight="bold" text-anchor="middle">3</text>
-  <text x="25" y="295" font-size="24" fill="#FCFDF6" font-weight="normal" text-anchor="start">Per approval</text>
-  <text x="276" y="295" font-size="30" fill="#FCFDF6" font-weight="bold" text-anchor="middle">1</text>
-  <text x="366" y="295" font-size="30" fill="#FCFDF6" font-weight="bold" text-anchor="middle">1</text>
-  <text x="456" y="295" font-size="30" fill="#FCFDF6" font-weight="bold" text-anchor="middle">1</text>
-  <text x="546" y="295" font-size="30" fill="#FCFDF6" font-weight="bold" text-anchor="middle">1</text>
-  <text x="636" y="295" font-size="30" fill="#FCFDF6" font-weight="bold" text-anchor="middle">2</text>
-<rect x="700" y="260" width="52" height="45" fill="#B8C98A"/>
-  <text x="726" y="295" font-size="30" fill="#365447" font-weight="bold" text-anchor="middle">1</text>
-  <path d="M25 199L661 199" stroke="#658070" stroke-width="1"/>
+<rect x="0" y="0" width="504" height="72" fill="#F5F0DC"/>
+<rect x="576" y="0" width="224" height="72" fill="#F0442E"/>
+<g transform="translate(523 15) scale(.28 .2625)"><path fill-rule="evenodd" transform="translate(0)" fill="#F5F0DC" d="M36 0H62L56 35H81L87 0H113L107 35H129L124 63H102L96 97H118L113 125H91L85 160H59L65 125H40L34 160H8L14 125H-8L-3 97H19L25 63H3L8 35H30ZM51 63L45 97H70L76 63Z"/></g>
+  <text x="25" y="46" font-size="30" fill="#171717" font-weight="bold" text-anchor="start">A returns after B</text>
+  <text x="775" y="45" font-size="23" fill="#171717" font-weight="bold" text-anchor="end">6 attempts</text>
+<rect x="679" y="88" width="94" height="229" fill="#F0442E"/>
+  <text x="25" y="125" font-size="24" fill="#F5F0DC" font-weight="bold" text-anchor="start">Attempt</text>
+  <text x="276" y="125" font-size="23" fill="#F5F0DC" font-weight="bold" text-anchor="middle">01</text>
+  <text x="366" y="125" font-size="23" fill="#F5F0DC" font-weight="bold" text-anchor="middle">02</text>
+  <text x="456" y="125" font-size="23" fill="#F5F0DC" font-weight="bold" text-anchor="middle">03</text>
+  <text x="546" y="125" font-size="23" fill="#F5F0DC" font-weight="bold" text-anchor="middle">04</text>
+  <text x="636" y="125" font-size="23" fill="#F5F0DC" font-weight="bold" text-anchor="middle">05</text>
+  <text x="726" y="125" font-size="23" fill="#171717" font-weight="bold" text-anchor="middle">06</text>
+  <text x="25" y="179" font-size="24" fill="#F5F0DC" font-weight="normal" text-anchor="start">Approval</text>
+  <text x="276" y="179" font-size="30" fill="#F5F0DC" font-weight="bold" text-anchor="middle">A</text>
+  <text x="366" y="179" font-size="30" fill="#F5F0DC" font-weight="bold" text-anchor="middle">A</text>
+  <text x="456" y="179" font-size="30" fill="#F5F0DC" font-weight="bold" text-anchor="middle">A</text>
+  <text x="546" y="179" font-size="30" fill="#F5F0DC" font-weight="bold" text-anchor="middle">A</text>
+  <text x="636" y="179" font-size="30" fill="#F5F0DC" font-weight="bold" text-anchor="middle">B</text>
+  <text x="726" y="179" font-size="30" fill="#171717" font-weight="bold" text-anchor="middle">A</text>
+  <text x="25" y="241" font-size="24" fill="#F5F0DC" font-weight="normal" text-anchor="start">Latest only</text>
+  <text x="276" y="241" font-size="30" fill="#F5F0DC" font-weight="bold" text-anchor="middle">1</text>
+  <text x="366" y="241" font-size="30" fill="#F5F0DC" font-weight="bold" text-anchor="middle">1</text>
+  <text x="456" y="241" font-size="30" fill="#F5F0DC" font-weight="bold" text-anchor="middle">1</text>
+  <text x="546" y="241" font-size="30" fill="#F5F0DC" font-weight="bold" text-anchor="middle">1</text>
+  <text x="636" y="241" font-size="30" fill="#F5F0DC" font-weight="bold" text-anchor="middle">2</text>
+  <text x="726" y="241" font-size="30" fill="#171717" font-weight="bold" text-anchor="middle">3</text>
+  <text x="25" y="295" font-size="24" fill="#F5F0DC" font-weight="normal" text-anchor="start">Per approval</text>
+  <text x="276" y="295" font-size="30" fill="#F5F0DC" font-weight="bold" text-anchor="middle">1</text>
+  <text x="366" y="295" font-size="30" fill="#F5F0DC" font-weight="bold" text-anchor="middle">1</text>
+  <text x="456" y="295" font-size="30" fill="#F5F0DC" font-weight="bold" text-anchor="middle">1</text>
+  <text x="546" y="295" font-size="30" fill="#F5F0DC" font-weight="bold" text-anchor="middle">1</text>
+  <text x="636" y="295" font-size="30" fill="#F5F0DC" font-weight="bold" text-anchor="middle">2</text>
+<rect x="700" y="260" width="52" height="45" fill="#F5F0DC"/>
+  <text x="726" y="295" font-size="30" fill="#171717" font-weight="bold" text-anchor="middle">1</text>
+  <path d="M25 199L661 199" stroke="#F5F0DC" stroke-opacity="0.34" stroke-width="1"/>
 </g>
 </svg>
