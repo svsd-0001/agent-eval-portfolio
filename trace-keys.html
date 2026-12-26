@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<title>Trace Keys · SV#SD</title>
+<style>
+:root{--ink:#171717;--red:#f0442e;--cream:#f5f0dc;--paper:#f8f7f1;--line:#d8d6ca;--dim:#625f56;--mono:ui-monospace,SFMono-Regular,Consolas,'Liberation Mono',monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 Arial,Helvetica,sans-serif}
+button,select,textarea,input{font:inherit;color:inherit}
+button,summary,select,label{cursor:pointer}
+button,select{border:1px solid var(--line);border-radius:6px;padding:10px 14px;background:white;font-size:14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;line-height:1.35}
+button:hover,select:hover{border-color:var(--ink)}
+:focus-visible{outline:3px solid #cb3120;outline-offset:3px}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.55;cursor:default}
+[hidden]{display:none!important}
+h1,h2,p{margin:0}
+svg.icon{width:18px;height:18px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wrap{width:min(1176px,92%);margin:auto}
+header{background:var(--ink);color:var(--cream)}
+.bar,.row,.end,.toggle,.actions,.cli{display:flex;align-items:center;gap:12px}
+.bar{min-height:74px}.end{margin-left:auto}.between{justify-content:space-between}
+.logo svg{display:block;width:113px;height:auto}
+.product{font-weight:700;font-size:21px;letter-spacing:-.7px;padding-left:9px}
+.local{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500}
+.local:before{content:'';width:8px;height:8px;background:var(--red);border-radius:50%}
+.lang{margin-left:10px;background:transparent;color:var(--cream);border-color:#66645c;padding:6px 10px;font:700 13px var(--mono)}
+.lang:hover{border-color:var(--cream)}
+.intro{padding:34px 0 25px;align-items:flex-end}
+h1{font-size:clamp(34px,4vw,56px);letter-spacing:-.058em;line-height:1.04}
+h1:after{content:'.';color:var(--red)}
+.intro p{margin-top:12px;color:var(--dim);font-size:16px}
+.plain{background:none;border:0;padding:7px 3px;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
+.guide{background:var(--cream);border-left:4px solid var(--red);padding:17px 23px;margin-bottom:22px;display:grid;grid-template-columns:1fr 1fr;gap:18px;font-size:15px}
+.grid{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:22px;align-items:stretch}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;min-width:0;padding:24px;display:flex;flex-direction:column;gap:18px}
+h2{font-size:22px;letter-spacing:-.045em;line-height:1.14}
+.select{max-width:62%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--paper);font-size:13px;padding:8px 10px}
+.drop{position:relative;display:flex;flex-direction:column;flex:1}
+.drag .drop{outline:3px dashed var(--red);outline-offset:4px}
+.toolbar{border:1px solid var(--line);border-radius:7px 7px 0 0;padding:8px 12px 8px 8px;background:var(--paper);flex-wrap:wrap;gap:6px}
+.toolbar .plain{font-size:13px;text-decoration:none;padding:6px 0}
+.toggle{gap:2px}
+.toggle button{padding:6px 9px;border-radius:4px;background:none;border:0;font:700 13px var(--mono)}
+.toggle [aria-pressed=true]{background:var(--ink);color:var(--cream)}
+textarea{display:block;flex:1;min-height:210px;width:100%;border:1px solid var(--line);border-top:0;border-radius:0 0 7px 7px;padding:13px 15px;resize:vertical;tab-size:2;white-space:pre;font:15px/1.64 var(--mono);background:#fff}
+.footnote{font-size:13px;color:var(--dim);line-height:1.38}
+.options{display:flex;flex-direction:column;gap:9px;font-size:14px}
+label{display:flex;align-items:flex-start;gap:9px}
+input[type=checkbox]{width:17px;height:17px;margin:2px 0 0;accent-color:var(--ink);flex-shrink:0}
+.primary{padding:13px 17px;font-size:16px;font-weight:700;background:var(--red);border:1px solid transparent;color:var(--ink);flex:1;justify-content:space-between}
+.actions{flex-wrap:wrap;gap:9px}
+#clear{padding:14px 16px}
+#result{gap:16px}
+.tag{font:700 12px/1.2 var(--mono);letter-spacing:.04em;border:1px solid var(--ink);padding:7px 10px;border-radius:4px}
+#result[data-tone=bad] .tag{background:var(--red);border-color:var(--red)}
+#result[data-tone=ok] .tag{background:var(--ink);color:var(--cream)}
+#result[data-tone=warn] .tag{background:var(--cream);border-color:var(--cream)}
+.stats{color:var(--dim);font-size:14px;margin-top:-5px}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.compare button{display:block;text-align:left;background:white;min-width:0;padding:12px 14px;cursor:pointer;line-height:1.3}
+.compare button:disabled{cursor:default;opacity:1;border-color:var(--line)}
+.compare button[aria-pressed=true]{border:2px solid var(--ink);padding:11px 13px;background:var(--paper)}
+.compare button[aria-pressed=true]:before{content:'';display:block;width:8px;height:8px;background:var(--red);float:right;border-radius:50%;margin:4px 0 0 6px}
+.compare button strong{font-size:24px;letter-spacing:-.055em;font-variant-numeric:tabular-nums;display:block;margin-top:3px}
+.compare button small{color:var(--dim);font:13px var(--mono);overflow-wrap:anywhere}
+.figure{border-radius:7px;overflow:hidden;background:var(--ink);color:var(--cream);padding:16px 13px}
+table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:center;font:700 16px/1.35 var(--mono);letter-spacing:-.035em}
+th,td{padding:8px 1px;overflow-wrap:anywhere}
+th:first-child{text-align:left;width:108px;padding-left:6px;font-size:14px;font-weight:400}
+thead th{font-size:13px;color:#c5c3b4;font-weight:500}
+thead{border-bottom:1px solid #46443f}
+.hit{background:var(--red);color:var(--ink);font-weight:700}
+.hit.start{background:var(--cream)}
+.reason{font-size:16px;font-weight:600;line-height:1.36;letter-spacing:-.015em}
+#summary{display:flex;flex-direction:column;gap:14px;flex-grow:1}
+#summary .actions{margin-top:auto}
+#alert{flex:1;display:grid;place-content:center;text-align:center;background:var(--paper);border:1px dashed var(--line);padding:32px;font-size:16px;min-height:196px}
+#alert strong{display:block;margin-bottom:10px;font-size:22px;letter-spacing:-.04em}
+.cli{margin:20px 0 0;align-items:center;gap:16px;padding:14px 18px;border:1px solid var(--line);border-radius:8px}
+.cli b{font:700 13px var(--mono);letter-spacing:.05em}
+code{font:14px/1.45 var(--mono);overflow-wrap:anywhere}
+.cli code{flex:1}
+.cli button{background:transparent}
+footer{padding:16px 0 28px}
+#announce{font-size:13px;min-height:0;color:var(--dim)}
+#announce:empty{display:none}
+@media(min-width:961px){#summary .actions button{flex:1}}
+@media(max-width:960px){.grid{grid-template-columns:minmax(0,1fr)}.wrap{width:min(720px,92%)}.intro{align-items:flex-start}.card{padding:20px}.actions button{flex:1}.intro h1{font-size:43px}.intro p{font-size:15px}.guide{grid-template-columns:1fr}}
+@media(max-width:620px){.wrap{width:94%}.bar{min-height:60px;gap:5px}.logo svg{width:84px}.product{font-size:17px;padding-left:3px}.local{font-size:11px;gap:5px}.end{gap:5px}.lang{margin-left:3px;padding:6px}.intro{padding:22px 4px 14px;flex-wrap:wrap;gap:4px}.intro h1{font-size:36px}.intro p{margin-top:7px}.intro .plain{padding-left:0}.grid{gap:14px}.card{padding:15px;gap:13px}h2{font-size:20px}.select{font-size:12px}textarea{font-size:14px;min-height:188px;padding:11px;line-height:1.55}.compare{gap:7px}.compare button{font-size:13px;padding:10px 8px}.compare button[aria-pressed=true]{padding:9px 7px}.compare button small{font-size:11px}.compare button strong{font-size:21px}.actions button{padding:12px 10px;font-size:13px}#clear{flex:0;padding:12px}.figure{padding:12px 7px}th:first-child{width:82px;padding-left:4px;font-size:12px}table{font-size:14px}thead th{font-size:12px}#summary .actions button{flex:1 1 124px}.cli{flex-wrap:wrap;gap:10px;padding:12px}.cli code{flex-basis:100%;order:2}.cli button{margin-left:auto}footer{padding:14px 6px 28px}}
+@media(max-width:380px){.local{display:none}.toggle button{padding:6px}.select{max-width:56%}.toolbar .plain{font-size:12px}.tag{font-size:11px}.intro h1{font-size:31px}}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 258" role="img" aria-labelledby="wordmark">
+<title id="wordmark">SV#SD</title>
+<rect x="0" y="0" width="292" height="258" fill="#F5F0DC"/>
+<rect x="292" y="0" width="216" height="258" fill="#F0442E"/>
+<rect x="508" y="0" width="292" height="258" fill="#171717"/>
+<g transform="translate(34 33) scale(1.1 1.2)"><path fill-rule="evenodd" transform="translate(0)" fill="#F0442E" d="M98 54H60V37Q60 28 50 28Q40 28 40 37V44C40 54 49 58 61 66L73 74C91 86 99 97 99 117V124Q99 162 50 162Q1 162 1 124V105H40V123Q40 132 50 132Q60 132 60 123V116C60 106 54 102 41 93L29 85C10 72 2 62 2 42V35Q2 -2 50 -2Q98 -2 98 35Z"/>
+<path fill-rule="evenodd" transform="translate(104)" fill="#F0442E" d="M0 0H40L51 111L62 0H102L80 160H22Z"/></g>
+<g transform="translate(318 33) scale(1.36 1.2)"><path fill-rule="evenodd" transform="translate(0)" fill="#171717" d="M36 0H62L56 35H81L87 0H113L107 35H129L124 63H102L96 97H118L113 125H91L85 160H59L65 125H40L34 160H8L14 125H-8L-3 97H19L25 63H3L8 35H30ZM51 63L45 97H70L76 63Z"/></g>
+<g transform="translate(542 33) scale(1.1 1.2)"><path fill-rule="evenodd" transform="translate(0)" fill="#F5F0DC" d="M98 54H60V37Q60 28 50 28Q40 28 40 37V44C40 54 49 58 61 66L73 74C91 86 99 97 99 117V124Q99 162 50 162Q1 162 1 124V105H40V123Q40 132 50 132Q60 132 60 123V116C60 106 54 102 41 93L29 85C10 72 2 62 2 42V35Q2 -2 50 -2Q98 -2 98 35Z"/>
+<path fill-rule="evenodd" transform="translate(106)" fill="#F5F0DC" d="M0 0H50Q98 0 98 42V118Q98 160 50 160H0ZM39 30V130H47Q59 130 59 117V43Q59 30 47 30Z"/></g>
+</svg></div><div class="product">Trace Keys</div>
+  <div class="end"><span class="local" data-t="local"></span><button class="lang" id="lang">RU</button></div>
+</div></header>
+<main class="wrap">
+  <div class="intro row between">
+    <div><h1 data-t="title"></h1><p data-t="lede"></p></div>
+    <button class="plain" id="guideBtn" aria-controls="guide" aria-expanded="false" data-t="help"></button>
+  </div>
+  <aside class="guide" id="guide" hidden><p data-t="guideA"></p><p data-t="guideB"></p></aside>
+  <div class="grid">
+    <section class="card" id="source">
+      <div class="row between"><h2 data-t="trace"></h2>
+      <select class="select" id="examples" aria-label="Examples">
+        <option value="custom" data-t="custom" disabled></option>
+        <option value="late" data-t="late"></option><option value="reuse" data-t="reuse"></option>
+        <option value="both" data-t="both"></option><option value="multi" data-t="multi"></option>
+        <option value="clean" data-t="clean"></option><option value="short" data-t="short"></option>
+      </select></div>
+      <div class="drop">
+        <div class="row between toolbar"><div class="toggle" role="group" aria-label="Format">
+          <button data-format="csv">CSV</button><button data-format="jsonl">JSONL</button><button data-format="json">JSON</button>
+        </div><button id="open" class="plain"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg><span data-t="open"></span></button></div>
+        <input type="file" id="file" accept=".csv,.json,.jsonl,.ndjson" hidden>
+        <textarea id="input" autocomplete="off" spellcheck="false" autocapitalize="off" autocorrect="off" wrap="off" aria-describedby="hint"></textarea>
+      </div>
+      <p class="footnote" id="hint" data-t="hint"></p>
+      <div class="options">
+        <label><input id="scope" type="checkbox"><span data-t="scope"></span></label>
+        <label><input id="strict" type="checkbox" checked><span data-t="strict"></span></label>
+      </div>
+      <div class="actions"><button id="run" class="primary"><span data-t="run"></span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button><button id="clear" data-t="clear"></button></div>
+    </section>
+    <section class="card" id="result" tabindex="-1">
+      <div class="row between"><h2 data-t="result"></h2><span class="tag" id="status"></span></div>
+      <div id="alert" hidden><strong id="issue"></strong><p id="detail"></p></div>
+      <div id="summary" hidden>
+        <p class="stats" id="counts"></p>
+        <div class="compare"><button id="splits" aria-controls="explanation"></button><button id="collisions" aria-controls="explanation"></button></div>
+        <div class="figure"><table id="evidence"></table></div>
+        <p class="reason" id="explanation"></p>
+        <p class="footnote" id="aliases"></p>
+        <div class="actions">
+          <button id="pair"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l-6 6 6 6m6-12 6 6-6 6"/></svg><span data-t="pair"></span></button>
+          <button id="report"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span data-t="report"></span></button>
+        </div>
+      </div>
+      <p id="announce" role="status" aria-live="polite"></p>
+    </section>
+  </div>
+  <div class="cli"><b>CLI</b><code id="command"></code><button id="copy" data-t="copy"></button></div>
+  <footer class="footnote" data-t="footer"></footer>
+</main>
+<script id="trace-core">
+// BEGIN TRACE CORE
+const MAX_ATTEMPTS = 1_000_000;
+const LIMIT_ERROR = 'Expected an array of 1 to 1000000 attempts.';
+
+function parseCSV(text) {
+  const rows = [];
+  let header;
+  let i = 0;
+  function invalid() {
+    throw new TypeError('Invalid CSV at record ' + (rows.length + (header ? 2 : 1)) + '.');
+  }
+  while (i < text.length) {
+    // Skip empty records, never line breaks inside a quoted field.
+    if (text[i] === '\r' || text[i] === '\n') {
+      i++;
+      continue;
+    }
+    const cells = [];
+    for (;;) {
+      if (cells.length === 3) invalid();
+      const start = i;
+      if (text[i] === '"') {
+        i++;
+        for (;;) {
+          const quote = text.indexOf('"', i);
+          if (quote === -1) invalid();
+          i = quote + 1;
+          if (text[i] !== '"') break;
+          i++;
+        }
+        cells.push(text.slice(start + 1, i - 1).replaceAll('""', '"'));
+      } else {
+        while (i < text.length && !',\r\n'.includes(text[i])) {
+          if (text[i] === '"') invalid();
+          i++;
+        }
+        cells.push(text.slice(start, i));
+      }
+      if (i === text.length || text[i] === '\r' || text[i] === '\n') break;
+      if (text[i] !== ',') invalid();
+      i++;
+    }
+    if (!header) {
+      const expected = cells.length === 3 ? ['operation', 'key', 'scope'] : ['operation', 'key'];
+      if (!expected.every(field => cells.includes(field))) {
+        throw new TypeError('Expected CSV header operation,key with optional scope.');
+      }
+      header = cells;
+    } else {
+      if (cells.length !== header.length) invalid();
+      if (rows.length === MAX_ATTEMPTS) throw new TypeError(LIMIT_ERROR);
+      const row = {};
+      for (let j = 0; j < header.length; j++) row[header[j]] = cells[j];
+      rows.push(row);
+    }
+  }
+  if (!header) throw new TypeError('Missing CSV header.');
+  return rows;
+}
+
+function parseTrace(text, format = 'json') {
+  if (typeof text !== 'string') throw new TypeError('Expected text input.');
+  text = text.replace(/^\uFEFF/, '');
+  if (format === 'csv') return parseCSV(text);
+  // Never expose a JSON.parse diagnostic, which can include input fragments.
+  if (format === 'json') {
+    let rows;
+    try {
+      rows = JSON.parse(text);
+    } catch {
+      throw new TypeError('Cannot read JSON. Run with --help for the input format.');
+    }
+    if (!Array.isArray(rows)) throw new TypeError(LIMIT_ERROR);
+    return rows;
+  }
+  if (format !== 'jsonl') throw new TypeError('Expected format json, jsonl or csv.');
+  const rows = [];
+  const lines = text.split(/\r\n?|\n/);
+  for (let i = 0; i < lines.length; i++) {
+    if (!lines[i].trim()) continue;
+    if (rows.length === MAX_ATTEMPTS) throw new TypeError(LIMIT_ERROR);
+    try {
+      rows.push(JSON.parse(lines[i]));
+    } catch {
+      throw new TypeError('Invalid JSON at line ' + (i + 1) + '.');
+    }
+  }
+  return rows;
+}
+
+function analyze(rows, { scoped = false } = {}) {
+  // Bound the input so every pair count fits exactly in a JS number.
+  if (!Array.isArray(rows) || rows.length < 1 || rows.length > MAX_ATTEMPTS) {
+    throw new TypeError(LIMIT_ERROR);
+  }
+  const fields = scoped ? ['operation', 'key', 'scope'] : ['operation', 'key'];
+  const groups = new Map();
+  const splits = { pairs: 0, compared: 0, first: null };
+  const collisions = { pairs: 0, compared: 0, first: null };
+  for (let i = 0; i < rows.length; i++) {
+    const row = rows[i];
+    const at = i + 1;
+    if (!scoped && row && Object.hasOwn(row, 'scope')) {
+      const error = new TypeError('Found scope at attempt ' + at + '. Use --scoped for grouped input.');
+      error.code = 'SCOPE_REQUIRED';
+      throw error;
+    }
+    if (!row || typeof row !== 'object' || Array.isArray(row) ||
+        Object.keys(row).length !== fields.length ||
+        !fields.every(field => Object.hasOwn(row, field) &&
+          typeof row[field] === 'string' && row[field].trim().length > 0)) {
+      const expected = scoped ? 'operation, key or scope' : 'operation or key';
+      throw new TypeError('Invalid ' + expected + ' at attempt ' + at + '.');
+    }
+    const { operation, key } = row;
+    const scope = scoped ? row.scope : null;
+    if (!groups.has(scope)) groups.set(scope, { n: 0, operations: new Map(), keys: new Map() });
+    const group = groups.get(scope);
+    const { operations, keys } = group;
+    if (!operations.has(operation)) {
+      operations.set(operation, { n: 0, first: at, firstKey: key, counts: new Map() });
+    }
+    if (!keys.has(key)) keys.set(key, { n: 0, first: at, firstOp: operation });
+    const op = operations.get(operation);
+    const k = keys.get(key);
+    const identical = op.counts.get(key) ?? 0;
+
+    // Each unordered pair is counted once, at its later endpoint.
+    splits.compared += op.n;
+    collisions.compared += group.n - op.n;
+    splits.pairs += op.n - identical;
+    collisions.pairs += k.n - identical;
+    // At the first disagreement, the earliest occurrence is a witness.
+    if (!splits.first && op.firstKey !== key) splits.first = [op.first, at];
+    if (!collisions.first && k.firstOp !== operation) collisions.first = [k.first, at];
+    op.counts.set(key, identical + 1);
+    op.n++;
+    k.n++;
+    group.n++;
+  }
+
+  let operations = 0;
+  let keys = 0;
+  let uncoveredScopes = 0;
+  for (const group of groups.values()) {
+    operations += group.operations.size;
+    keys += group.keys.size;
+    // Both pair classes exist iff the scope has distinct operations and a repeat.
+    if (group.operations.size < 2 || group.operations.size === group.n) uncoveredScopes++;
+  }
+  const report = { attempts: rows.length, operations, keys, splits, collisions };
+  if (scoped) Object.assign(report, { scopes: groups.size, uncoveredScopes });
+  return report;
+}
+
+function exitCode(report, requireCoverage = false) {
+  if (report.splits.pairs || report.collisions.pairs) return 1;
+  if (requireCoverage && (report.uncoveredScopes ||
+      !report.splits.compared || !report.collisions.compared)) return 3;
+  return 0;
+}
+// END TRACE CORE
+</script>
+<script>
+'use strict';
+
+const $ = id => document.getElementById(id);
+const words = {
+  local: ['Runs offline', 'Локально'],
+  title: ['Check retry keys', 'Проверка ключей'],
+  lede: ['Find retries that changed keys and separate operations that shared one.',
+    'Проверь, не сменился ли ключ при повторе и не совпали ли ключи разных операций.'],
+  help: ['Input guide', 'Формат данных'],
+  guideA: ['Use stable aliases for operation and key. Derive operation from independent evidence, such as a test order ID. Never derive it from the key. Supply exactly those two nonblank string fields in attempt order. Case and spaces matter.',
+    'Задай условные имена operation и key. Определи операцию независимо от ключа, например по номеру тестового заказа. Нужны ровно два непустых строковых поля в порядке попыток. Регистр и пробелы важны.'],
+  guideB: ['Use one key namespace and retention window per scope. To combine several, enable scope and add that third field to every row. Coverage requires both a retry and a different operation in each scope. JSON uses an array, JSONL one object per line, CSV a header.',
+    'Одна группа — это одна область действия ключа и один срок его хранения. Для нескольких групп включи scope и добавь поле scope в каждую запись. Для полного покрытия в каждой группе нужны повтор и другая операция. JSON — массив, JSONL — объект в строке, CSV — с заголовком.'],
+  needsScope: ['This trace includes scope. Enable “Compare only within each scope” below the input.',
+    'В журнале есть поле scope. Включи сравнение внутри групп под полем ввода.'],
+  trace: ['Trace', 'Журнал'], custom: ['Your data', 'Свои данные'],
+  late: ['Late retry', 'Поздний повтор'], reuse: ['Shared key', 'Общий ключ'],
+  both: ['Both errors', 'Обе ошибки'], multi: ['Separate scopes', 'Разные группы'],
+  clean: ['Consistent keys', 'Без ошибок'], short: ['Missing coverage', 'Мало данных'],
+  open: ['Open file', 'Открыть файл'], clear: ['Clear', 'Очистить'],
+  hint: ['Paste or drop up to 2 MiB of UTF-8 data. Use aliases only. Omit credentials and raw logs.',
+    'Вставь текст или перетащи файл UTF-8 до 2 МиБ. Используй псевдонимы, без секретов и полных логов.'],
+  scope: ['Compare only within each scope', 'Сравнивать внутри групп scope'],
+  strict: ['Require both types of pairs per scope', 'Требовать оба типа пар в каждой группе'],
+  run: ['Check trace', 'Проверить'], result: ['Result', 'Результат'],
+  pair: ['Save two-row case', 'Скачать пару'], report: ['Save report', 'Скачать отчёт'],
+  copy: ['Copy command', 'Копировать'], copied: ['Copied', 'Скопировано'],
+  footer: ['The command uses trace-keys.cjs and a sample filename. This check compares request identities only. It cannot determine whether a charge or other action completed.',
+    'В команде указано примерное имя входного файла. Нужен trace-keys.cjs. Проверка сравнивает идентификаторы запросов. По ним нельзя установить, прошёл ли платёж или выполнилась ли операция.'],
+  splits: ['Changed key', 'Смена ключа'], collisions: ['Shared key', 'Общий ключ'],
+  unknown: ['Untested', 'Нет пар'], attempt: ['Attempt', 'Попытка'],
+  operation: ['Operation', 'Операция'], key: ['Key', 'Ключ'], group: ['Scope', 'Группа'],
+  idle: ['READY', 'ГОТОВО'], invalid: ['INVALID', 'ОШИБКА'], wait: ['READING', 'ЧТЕНИЕ'],
+  good: ['CONSISTENT', 'СОГЛАСОВАНО'], bad: ['MISMATCH', 'КОНФЛИКТ'], gap: ['INCOMPLETE', 'НЕПОЛНО'],
+  edited: ['Trace changed', 'Журнал изменён'], empty: ['Add a trace', 'Добавь данные'],
+  again: ['Run the check to see a new result.', 'Запусти проверку, чтобы получить новый результат.'],
+  supply: ['Paste a trace or load one of the examples.', 'Вставь журнал или выбери пример.'],
+  invalidTitle: ['Check the input', 'Проверь данные'],
+  invalidFormat: ['Check the format and field names in the input guide.', 'Сверь формат и имена полей с инструкцией.'],
+  csv: ['Check the CSV header and quoting.', 'Проверь заголовок и кавычки CSV.'],
+  size: ['This viewer accepts up to 2 MiB. Use the CLI for larger files.', 'В приложении доступно до 2 МиБ. Для больших файлов используй CLI.'],
+  fileError: ['Open one UTF-8 file.', 'Открой один файл в кодировке UTF-8.'],
+  reading: ['Reading the selected file…', 'Чтение файла…'],
+  valid: ['All compared pairs are consistent.', 'Во всех проверенных парах ключи согласованы.'],
+  notEnough: ['Include a repeated operation and a different operation in each scope to test both rules.', 'Добавь повтор операции и ещё одну операцию в каждой группе для проверки обоих правил.'],
+  labels: ['The table uses local aliases. The report contains counts and attempt numbers only.',
+    'В таблице показаны псевдонимы. Отчёт содержит только счётчики и номера попыток.'],
+  pairInfo: ['The two-row case recreates the selected error using fresh aliases.', 'Файл из двух записей воспроизводит выбранную ошибку с новыми псевдонимами.'],
+  fallback: ['Select and copy the highlighted command.', 'Скопируй выделенную команду.'],
+};
+let russian = navigator.language.toLowerCase().startsWith('ru');
+const t = name => words[name][Number(russian)];
+const input = $('input');
+// BEGIN TRACE EXAMPLES
+const samples = {
+  late: 'operation,key\nA,k1\nA,k1\nA,k1\nA,k1\nB,k2\nA,k3',
+  reuse: 'operation,key\nA,k1\nA,k1\nB,k1',
+  both: 'operation,key\nA,k1\nB,k2\nA,k3\nC,k2',
+  multi: 'scope,operation,key\neast,A,k1\nwest,A,k2\neast,B,k2\nwest,B,k1\neast,A,k1\nwest,A,k2',
+  clean: 'operation,key\nA,k1\nB,k2\nA,k1',
+  short: 'operation,key\nA,k1\nA,k1',
+};
+// Generate view-local aliases for the visible attempts only, including the scope.
+// Renaming twice (display and export) keeps the small case independent of other rows.
+function aliases(rows) {
+  const names = new Map(), spaces = new Map();
+  function label(map, value, prefix) {
+    if (!map.has(value)) map.set(value, prefix + (map.size + 1));
+    return map.get(value);
+  }
+  return rows.map(row => {
+    if (!row) return null;
+    if (!spaces.has(row.scope)) spaces.set(row.scope, [new Map(), new Map()]);
+    const [operations, keys] = spaces.get(row.scope);
+    const out = { operation: label(operations, row.operation, 'O'), key: label(keys, row.key, 'K') };
+    if (row.scope !== undefined) out.scope = label(names, row.scope, 'S');
+    return out;
+  });
+}
+
+function exampleCase(rows, pair) {
+  return aliases(pair.map(n => rows[n - 1]));
+}
+// END TRACE EXAMPLES
+
+const limit = 2 * 1024 * 1024;
+let format = 'csv', current = null, selection = null, state = 'idle';
+let problem = null, original = null, generation = 0;
+
+function translate() {
+  document.documentElement.lang = russian ? 'ru' : 'en';
+  document.querySelectorAll('[data-t]').forEach(el => { el.textContent = t(el.dataset.t); });
+  $('lang').textContent = russian ? 'EN' : 'RU';
+  input.setAttribute('aria-label', t('trace'));
+  $('examples').setAttribute('aria-label', russian ? 'Примеры' : 'Examples');
+  render();
+}
+
+function table(rows, pair) {
+  const indexes = rows.length <= 6 ? rows.map((_, i) => i + 1)
+    : pair ? (pair[1] - pair[0] === 1 ? pair : [pair[0], null, pair[1]])
+    : [1, 2, null, rows.length];
+  const shown = aliases(indexes.map(i => i && rows[i - 1]));
+  const grid = $('evidence');
+  grid.replaceChildren();
+  const head = grid.createTHead();
+  const body = grid.createTBody();
+  for (const field of ['attempt', ...($('scope').checked ? ['scope'] : []), 'operation', 'key']) {
+    const title = field === 'attempt';
+    const tr = (title ? head : body).insertRow();
+    const name = document.createElement('th');
+    name.scope = 'row';
+    name.textContent = t(field === 'scope' ? 'group' : field);
+    tr.append(name);
+    indexes.forEach((index, i) => {
+      const cell = document.createElement(title ? 'th' : 'td');
+      if (title) cell.scope = 'col';
+      cell.textContent = !index ? '…' : title ? index : shown[i][field];
+      if (pair?.includes(index)) cell.className = index === pair[0] ? 'hit start' : 'hit';
+      tr.append(cell);
+    });
+  }
+}
+
+function describeError(error) {
+  if (typeof error === 'string') return t(error);
+  const message = error?.message || '';
+  const position = message.match(/(attempt|record|line) (\d+)\./);
+  if (!position) return t(message.includes('CSV') ? 'csv' : 'invalidFormat');
+  const [, at, n] = position;
+  if (at === 'attempt') {
+    if (!$('scope').checked && error?.code === 'SCOPE_REQUIRED') return t('needsScope');
+    const names = $('scope').checked ? 'scope, operation, key' : 'operation, key';
+    return russian ? 'Попытка ' + n + '. Нужны только непустые строки ' + names + '.'
+      : 'Attempt ' + n + ' needs exactly these nonblank string fields: ' + names + '.';
+  }
+  if (at === 'record') return russian ? 'Ошибка CSV в записи ' + n + '.' : 'Invalid CSV at record ' + n + '.';
+  return russian ? 'Ошибка JSON в строке ' + n + '.' : 'Invalid JSON at line ' + n + '.';
+}
+
+function render() {
+  $('copy').textContent = t('copy');
+  const scoped = $('scope').checked, strict = $('strict').checked;
+  document.querySelectorAll('[data-format]').forEach(el => el.setAttribute('aria-pressed', el.dataset.format === format));
+  $('command').textContent = ['node trace-keys.cjs', '--format', format, scoped && '--scoped',
+    strict && '--require-coverage', 'trace.' + format].filter(Boolean).join(' ');
+  $('summary').hidden = !current;
+  $('alert').hidden = !!current;
+  $('announce').textContent = '';
+  $('run').disabled = state === 'wait';
+  const status = (word, tone) => {
+    $('status').textContent = t(word);
+    $('result').dataset.tone = tone;
+  };
+  if (!current) {
+    status(state, state === 'invalid' ? 'bad' : 'idle');
+    $('issue').textContent = t(state === 'wait' ? 'reading' : problem ? 'invalidTitle' : input.value ? 'edited' : 'empty');
+    $('detail').textContent = state === 'wait' ? '' : problem ? describeError(problem) : t(input.value ? 'again' : 'supply');
+    $('evidence').replaceChildren();
+    $('explanation').textContent = $('counts').textContent = $('aliases').textContent = '';
+    return;
+  }
+  const { rows, report } = current;
+  const code = exitCode(report, strict);
+  const incomplete = scoped ? report.uncoveredScopes > 0 : !report.splits.compared || !report.collisions.compared;
+  const { attempts, operations, keys, scopes, uncoveredScopes } = report;
+  status(code === 1 ? 'bad' : code === 3 ? 'gap' : 'good', code === 1 ? 'bad' : incomplete ? 'warn' : 'ok');
+  const counts = russian ? ['Попыток ' + attempts, 'операций ' + operations, 'ключей ' + keys]
+    : ['Attempts ' + attempts, 'operations ' + operations, 'keys ' + keys];
+  if (scoped) counts.push((russian ? 'групп ' : 'scopes ') + scopes);
+  $('counts').textContent = counts.join('  ·  ');
+  for (const kind of ['splits', 'collisions']) {
+    const button = $(kind);
+    const { pairs, compared } = report[kind];
+    const total = document.createElement('strong');
+    const base = document.createElement('small');
+    total.textContent = pairs.toLocaleString(russian ? 'ru' : 'en');
+    base.textContent = compared ? (russian ? ' из ' : ' of ') + compared.toLocaleString(russian ? 'ru' : 'en') + (russian ? ' пар' : ' pairs') : ' ' + t('unknown');
+    total.append(base);
+    button.replaceChildren(t(kind), total);
+    button.disabled = !pairs;
+    button.setAttribute('aria-pressed', kind === selection);
+  }
+  const pair = selection && report[selection].first;
+  table(rows, pair);
+  $('pair').hidden = !pair;
+  let message = '';
+  if (pair) {
+    const [a,b] = pair;
+    const same = selection === 'splits';
+    message = russian
+      ? 'Попытки ' + a + ' и ' + b + (same ? ' относятся к одной операции, но ключ изменился.' : ' относятся к разным операциям, но ключ совпал.')
+      : 'Attempts ' + a + ' and ' + b + (same ? ' used different keys for the same operation.' : ' shared one key across different operations.');
+  } else message = t(incomplete && strict ? 'notEnough' : 'valid');
+  if (incomplete && (!strict || pair) && !uncoveredScopes) message += ' ' + t('notEnough');
+  if (uncoveredScopes) message += (russian ? ' Групп с неполным покрытием — ' : ' Scopes missing coverage: ') + uncoveredScopes + '.';
+  $('explanation').textContent = message;
+  $('aliases').textContent = t('labels') + (pair ? ' ' + t('pairInfo') : '');
+}
+
+function reset(next = 'idle', error = null) {
+  generation++;
+  state = next;
+  current = selection = null;
+  problem = error;
+  render();
+}
+
+function check(scroll = false) {
+  generation++;
+  const raw = original ?? input.value;
+  if (!raw) return reset();
+  if (raw.length > limit || new TextEncoder().encode(raw).length > limit) return reset('invalid','size');
+  try {
+    const rows = parseTrace(raw, format);
+    const report = analyze(rows, { scoped: $('scope').checked });
+    current = { rows, report };
+    selection = report.splits.first ? 'splits' : report.collisions.first ? 'collisions' : null;
+    problem = null;
+    state = 'done';
+  } catch (error) {
+    reset('invalid', error);
+  }
+  render();
+  if (scroll && matchMedia('(max-width: 960px)').matches) {
+    $('result').focus({preventScroll:true});
+    $('result').scrollIntoView({block:'start'});
+  }
+}
+
+function sample() {
+  const csv = samples[$('examples').value];
+  if (!csv) return;
+  const rows = parseTrace(csv, 'csv');
+  $('scope').checked = rows[0].scope !== undefined;
+  original = null;
+  input.value = format === 'csv' ? csv : format === 'json' ? JSON.stringify(rows, null, 2)
+    : rows.map(row => JSON.stringify(row)).join('\n');
+  check();
+}
+
+function edited() {
+  original = null;
+  $('examples').value = 'custom';
+  reset();
+}
+
+async function load(file) {
+  if (!file || file.size > limit) {
+    input.value = '';
+    original = null;
+    $('examples').value = 'custom';
+    return reset('invalid', file ? 'size' : 'fileError');
+  }
+  $('examples').value = 'custom';
+  original = null;
+  input.value = '';
+  reset('wait');
+  const token = generation;
+  try {
+    const bytes = await file.arrayBuffer();
+    if (token !== generation) return;
+    original = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes);
+    input.value = original;
+    const ext = file.name.split('.').pop().toLowerCase();
+    if (['csv','json','jsonl','ndjson'].includes(ext)) format = ext === 'ndjson' ? 'jsonl' : ext;
+    if (!original) return reset('invalid','invalidFormat');
+    check();
+  } catch {
+    if (token !== generation) return;
+    original = null;
+    reset('invalid','fileError');
+  }
+}
+
+function save(data, name) {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(data,null,2) + '\n'], {type:'application/json'}));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+
+$('examples').onchange = sample;
+input.oninput = edited;
+$('run').onclick = () => check(true);
+$('scope').onchange = () => check();
+$('strict').onchange = render;
+$('splits').onclick = $('collisions').onclick = event => {
+  selection = event.currentTarget.id;
+  render();
+};
+$('clear').onclick = () => {
+  input.value = '';
+  edited();
+  input.focus();
+};
+$('lang').onclick = () => { russian = !russian; translate(); };
+$('guideBtn').onclick = () => {
+  const panel = $('guide');
+  panel.hidden = !panel.hidden;
+  $('guideBtn').setAttribute('aria-expanded', !panel.hidden);
+};
+document.querySelectorAll('[data-format]').forEach(b => b.onclick = () => {
+  if (format === b.dataset.format) return;
+  format = b.dataset.format;
+  if ($('examples').value === 'custom') check();
+  else sample();
+});
+$('open').onclick = () => $('file').click();
+$('file').onchange = e => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (file) load(file);
+};
+document.addEventListener('dragover', e => {
+  if (!e.dataTransfer?.types.includes('Files')) return;
+  e.preventDefault();
+  $('source').classList.add('drag');
+});
+document.addEventListener('dragleave', e => { if (!e.relatedTarget) $('source').classList.remove('drag'); });
+document.addEventListener('drop', e => {
+  $('source').classList.remove('drag');
+  if (!e.dataTransfer?.types.includes('Files')) return;
+  e.preventDefault();
+  if (e.dataTransfer.files.length !== 1) {
+    $('announce').textContent = t('fileError');
+    return;
+  }
+  load(e.dataTransfer.files[0]);
+});
+$('report').onclick = () => { if (current) save(current.report, 'trace-report.json'); };
+$('pair').onclick = () => {
+  if (current && selection) save(exampleCase(current.rows, current.report[selection].first), 'trace-case.json');
+};
+$('copy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($('command').textContent);
+    $('copy').textContent = t('copied');
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents($('command'));
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    $('announce').textContent = t('fallback');
+  }
+};
+translate();
+$('examples').value = 'late';
+sample();
+</script>
+</body>
+</html>

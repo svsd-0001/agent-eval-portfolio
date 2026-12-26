@@ -1,14 +1,22 @@
-# Which retries belong together?
+# Trace Keys
 
-**Five attempts agree. The sixth changes the answer.** A and B are two approved operations. When A returns after B, a handler that keeps only the last key assigns a third key to A.
+**Did a retry change its idempotency key? Did two separate operations share one?** Trace Keys checks both rules in a local CSV, JSONL or JSON file. It shows the first conflicting attempts and saves a two-row example with fresh labels.
 
-[![Six attempts for A, A, A, A, B and A. The latest-only policy produces 111123. A key per approval produces 111121.](late-retry.svg?v=f0442e)](late-retry.json)
+[**Download the offline kit**](https://github.com/svsd-0001/agent-eval-portfolio/releases) · [Русский](TRACE-RU.md) · [Command line](#check-a-trace-without-installing-packages) · [Stripe](#stripe-request-keys) · [Vercel](#vercel-ai-sdk) · [CI](https://github.com/svsd-0001/agent-eval-portfolio/actions/workflows/reproduce.yml)
 
-[Check a trace](trace-keys.cjs) · [Example input](late-retry.json) · [Stripe experiment](#stripe-request-keys) · [Vercel experiment](#vercel-ai-sdk) · [CI runs](https://github.com/svsd-0001/agent-eval-portfolio/actions/workflows/reproduce.yml)
+## Try it in a browser
+
+Open `trace-keys.html` from the extracted kit. You can also [view the standalone file](trace-keys.html) on GitHub and click **Download raw file**. The viewer has six built-in examples, English and Russian controls, and a 2 MiB input limit. It runs locally without a server.
+
+[![The offline viewer highlights attempts 1 and 6. Four of ten same-operation pairs have different keys.](trace-keys.png)](trace-keys.html)
+
+1. Start with **Late retry**. Operation A appears four times with key k1. After B runs, A returns with key k3. The first disagreement is between attempts **1 and 6**.
+2. Change the final `A,k3` to `A,k1` and click **Check trace**. All four conflicts disappear.
+3. Pick **Both errors**. Select either finding, then **Save two-row case**. Run `node trace-keys.cjs trace-case.json` to reproduce that finding. Add `--scoped` for a case saved from a grouped trace. **Save report** exports counts and attempt numbers only.
 
 ## Check a trace without installing packages
 
-Use Node 24. The CLI works as a single file. Run it from the repository root.
+The CLI is a single file. Use Node 24 in the extracted kit or clone the full repository.
 
 ```sh
 git clone https://github.com/svsd-0001/agent-eval-portfolio.git
@@ -16,15 +24,37 @@ cd agent-eval-portfolio
 node trace-keys.cjs late-retry.json
 ```
 
-The example deliberately exits **1**. Attempts **1 and 6** disagree first. Attempt 6 differs from all four earlier attempts for A, giving four split pairs out of ten same-operation pairs. All five cross-operation pairs have distinct keys.
+[This example](late-retry.json) deliberately exits **1**. Attempt 6 differs from all four earlier attempts for A, giving four split pairs out of ten same-operation pairs. All five cross-operation pairs have distinct keys.
 
-To try a consistent trace, pipe in three attempts. The command exits **0**.
+### Use in CI
+
+Use **stable aliases only**. Never include credentials, full request logs or customer data. Identify the operation from independent evidence, such as a test approval ID. Deriving it from the observed key would make the check circular.
 
 ```sh
-echo '[{"operation":"A","key":"k1"},{"operation":"B","key":"k2"},{"operation":"A","key":"k1"}]' | node trace-keys.cjs --require-coverage
+node trace-keys.cjs --format csv --scoped --require-coverage separate-scopes.csv
 ```
 
-Use one scope and one key retention window per file. Supply operation identity independently of the observed keys. Replace identifiers with stable local aliases. Only two nonblank string fields are accepted per row. Labels compare exactly, including case and whitespace. The report contains counts and one-based attempt numbers.
+The [sample CSV](separate-scopes.csv) exits **0**. East and west use independent key namespaces. Each has a retry and a distinct operation. Change the last row from `west,A,k2` to `west,A,k1` to trigger both rules in west. The first conflicting pairs are **2 and 6** for a changed key and **4 and 6** for a shared key.
+
+| Exit | Meaning |
+| --- | --- |
+| `0` | All compared pairs agree. With coverage required, both kinds of pair occurred in every scope. |
+| `1` | At least one conflict. This takes priority over missing coverage. |
+| `2` | Invalid arguments, unreadable input or invalid data. No report is emitted. |
+| `3` | With `--require-coverage`, at least one scope lacks a retry or a second operation. No conflict was found. |
+
+The browser requires coverage by default. In CI, pass `--require-coverage` explicitly. The report goes to standard output. The CLI accepts a filename, `-` or a pipe.
+
+```sh
+printf '%s\n' '{"operation":"A","key":"k1"}' '{"operation":"B","key":"k2"}' '{"operation":"A","key":"k1"}' | node trace-keys.cjs --format jsonl --require-coverage
+```
+
+### Input and interpretation
+
+- Use UTF-8. Choose a JSON array (CLI default), one JSON object per nonblank line (`--format jsonl`), or CSV with a header (`--format csv`). CSV supports quoted commas, line breaks and doubled quotes. Open the file directly to preserve embedded CRLF exactly.
+- Each attempt needs exactly two nonblank strings, `operation` and `key`. Case and whitespace matter. Use unique JSON field names. The JSON parser keeps the last value of a repeated name.
+- Use one key namespace and retention window per trace. To combine several, pass `--scoped` and include `scope` on every attempt. Each group is checked separately. Operations and keys are counted within each scope, then summed.
+- Keep attempts in order. Numbers start at 1 across the whole file, excluding the CSV header and skipped blank records. A zero denominator means that rule was never exercised.
 
 | Field | What it counts |
 | --- | --- |
@@ -32,22 +62,27 @@ Use one scope and one key retention window per file. Supply operation identity i
 | `collisions` | Different operations, same key |
 | `compared` | Pairs eligible for that check |
 | `first` | Earliest mismatch by second attempt, then first attempt |
+| `uncoveredScopes` | Groups missing either kind of pair, in scoped mode |
 
-A zero denominator means the trace never exercised that check. Exit **2** indicates invalid input. With `--require-coverage`, exit **3** indicates a consistent trace missing either kind of pair. A mismatch takes priority. These counts describe request identity only. They cannot establish whether a payment settled.
+The tool checks request identity under the supplied grouping. It cannot determine whether a charge settled, a remote service honored the key or a retry was safe.
 
 ### How the counter is checked
 
 For each new attempt, subtract the number of earlier attempts matching both labels from the number of earlier occurrences of its operation. That gives the new splits. The same subtraction from the key count gives the new collisions.
 
-The CLI parses the full JSON array, then processes up to one million attempts in one pass using maps. Memory grows with the input. [The independent test](trace-keys.test.cjs) enumerates all **44,168** combinations of operation and key equality patterns for lengths 1 through 6, counting each pair directly. This checks both counts, both denominators and the first mismatches. Renaming labels does not create another pattern.
+The CLI reads the entire file into memory, then counts up to one million attempts in one pass using maps. Memory grows with the input. The tests compare the results with a direct scan of every eligible pair, including both denominators and first mismatches.
+
+- [44,168 equality patterns](trace-keys.test.cjs) for operations and keys through six attempts.
+- [144,117 equality patterns](trace-formats.test.cjs) for scopes, operations and keys through five attempts.
+- [Viewer tests](trace-viewer.test.cjs) check all six examples, replay both types of export and require matching `TRACE CORE` blocks in the CLI and HTML. Keep those two blocks identical when editing the counter.
 
 ```sh
-node --test trace-keys.test.cjs
+npm run test:trace
 ```
 
 ## Run the SDK experiments
 
-Node 24.24.0 · 6 checker tests, 8 Vercel cases and 10 Stripe cases. Installation uses the npm registry or a populated cache. The tests use a scripted model, an in-memory HTTP client and temporary SQLite files. No credentials are needed.
+Node 24.24.0 · 15 checker tests, 8 Vercel cases and 10 Stripe cases. Installation uses the npm registry or a populated cache. The tests use a scripted model, an in-memory HTTP client and temporary SQLite files. No credentials are needed.
 
 ```sh
 npm ci --ignore-scripts --no-audit --no-fund
@@ -82,6 +117,8 @@ The six attempts are A, its SDK retry, the same event again, a new event for A, 
 | Order ID | `111111` | 0 | 5 |
 | Latest operation only | `111123` | 4 | 0 |
 | Stored per operation | `111121` | 0 | 0 |
+
+[![Compare the latest key with a stored key per approval across six attempts.](late-retry.svg?v=f0442e)](late-retry.json)
 
 Each row compares all 15 pairs of attempts. A **split** gives different keys to the same approval. A **collision** gives the same key to different approvals. The last two policies agree for five attempts. Only the final A distinguishes them.
 

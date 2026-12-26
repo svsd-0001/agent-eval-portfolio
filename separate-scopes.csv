@@ -1,0 +1,7 @@
+scope,operation,key
+east,A,k1
+west,A,k2
+east,B,k2
+west,B,k1
+east,A,k1
+west,A,k2
