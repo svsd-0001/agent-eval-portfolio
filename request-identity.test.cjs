@@ -3,10 +3,12 @@ const assert = require('node:assert/strict');
 const test = require('node:test');
 const { execFileSync } = require('node:child_process');
 const { randomUUID } = require('node:crypto');
-const { mkdtempSync, rmSync } = require('node:fs');
+const { appendFileSync, mkdtempSync, rmSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const { join } = require('node:path');
 const { DatabaseSync } = require('node:sqlite');
+
+const { analyze } = require('./trace-keys.cjs');
 
 // The fixture supplies the approval mapping before any handler runs.
 const deliveries = [
@@ -56,6 +58,21 @@ function prepare(file) {
   }
 }
 
+const summary = [
+  '## Stripe request headers',
+  '',
+  'Six attempts per policy. Keys are renamed by first appearance within each row.',
+  '',
+  '| Endpoint | Policy | Keys | Split pairs | Collision pairs | First mismatch |',
+  '| --- | --- | --- | ---: | ---: | --- |',
+];
+
+test.after(() => {
+  if (process.env.GITHUB_ACTIONS === 'true' && process.env.GITHUB_STEP_SUMMARY) {
+    appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary.join('\n') + '\n');
+  }
+});
+
 for (const endpoint of ['transfers', 'refunds']) {
   const bodies = new Set();
   for (const [policy, target] of Object.entries(expected)) {
@@ -82,6 +99,17 @@ for (const endpoint of ['transfers', 'refunds']) {
       const observed = score(attempts);
       t.diagnostic(JSON.stringify(observed));
       assert.deepEqual(observed, target);
+
+      // Compare the CLI with the independent pair scan on actual SDK headers.
+      const rows = attempts.map(({ op, key }) => ({ operation: op, key }));
+      const { splits, collisions } = analyze(rows);
+      assert.equal(splits.pairs, observed.splits);
+      assert.equal(collisions.pairs, observed.collisions);
+      assert.equal(splits.compared, 10);
+      assert.equal(collisions.compared, 5);
+      const first = (splits.first ?? collisions.first)?.join(' and ') ?? 'None';
+      summary.push(`| ${endpoint} | ${policy} | ${observed.trace} | ` +
+        `${splits.pairs} / ${splits.compared} | ${collisions.pairs} / ${collisions.compared} | ${first} |`);
     });
   }
 }

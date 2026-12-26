@@ -1,20 +1,62 @@
-# Agent reliability · Test notes
+# Which retries belong together?
 
-**Two tool calls. One error. How many writes?**  
-A scripted model asks for A and B in one response. A writes, then throws. Even with one tool running at a time, B still writes before the first stop check.
+**Five attempts agree. The sixth changes the answer.** A and B are two approved operations. When A returns after B, a handler that keeps only the last key assigns a third key to A.
 
-## Run locally
+[![Six attempts for A, A, A, A, B and A. The latest-only policy produces 111123. A key per approval produces 111121.](late-retry.svg)](late-retry.json)
 
-Node 24.24.0 · 18 tests · No credentials. Installation uses the npm registry or a populated cache. The tests use a scripted model, an in-memory HTTP client and temporary SQLite files.
+[Check a trace](trace-keys.cjs) · [Example input](late-retry.json) · [Stripe experiment](#stripe-request-keys) · [Vercel experiment](#vercel-ai-sdk) · [CI runs](https://github.com/svsd-0001/agent-eval-portfolio/actions/workflows/reproduce.yml)
+
+## Check a trace without installing packages
+
+Use Node 24. The CLI works as a single file. Run it from the repository root.
 
 ```sh
 git clone https://github.com/svsd-0001/agent-eval-portfolio.git
 cd agent-eval-portfolio
+node trace-keys.cjs late-retry.json
+```
+
+The example deliberately exits **1**. Attempts **1 and 6** disagree first. Attempt 6 differs from all four earlier attempts for A, giving four split pairs out of ten same-operation pairs. All five cross-operation pairs have distinct keys.
+
+To try a consistent trace, pipe in three attempts. The command exits **0**.
+
+```sh
+echo '[{"operation":"A","key":"k1"},{"operation":"B","key":"k2"},{"operation":"A","key":"k1"}]' | node trace-keys.cjs --require-coverage
+```
+
+Use one scope and one key retention window per file. Supply operation identity independently of the observed keys. Replace identifiers with stable local aliases. Only two nonblank string fields are accepted per row. Labels compare exactly, including case and whitespace. The report contains counts and one-based attempt numbers.
+
+| Field | What it counts |
+| --- | --- |
+| `splits` | Same operation, different keys |
+| `collisions` | Different operations, same key |
+| `compared` | Pairs eligible for that check |
+| `first` | Earliest mismatch by second attempt, then first attempt |
+
+A zero denominator means the trace never exercised that check. Exit **2** indicates invalid input. With `--require-coverage`, exit **3** indicates a consistent trace missing either kind of pair. A mismatch takes priority. These counts describe request identity only. They cannot establish whether a payment settled.
+
+### How the counter is checked
+
+For each new attempt, subtract the number of earlier attempts matching both labels from the number of earlier occurrences of its operation. That gives the new splits. The same subtraction from the key count gives the new collisions.
+
+The CLI parses the full JSON array, then processes up to one million attempts in one pass using maps. Memory grows with the input. [The independent test](trace-keys.test.cjs) enumerates all **44,168** combinations of operation and key equality patterns for lengths 1 through 6, counting each pair directly. This checks both counts, both denominators and the first mismatches. Renaming labels does not create another pattern.
+
+```sh
+node --test trace-keys.test.cjs
+```
+
+## Run the SDK experiments
+
+Node 24.24.0 · 6 checker tests, 8 Vercel cases and 10 Stripe cases. Installation uses the npm registry or a populated cache. The tests use a scripted model, an in-memory HTTP client and temporary SQLite files. No credentials are needed.
+
+```sh
 npm ci --ignore-scripts --no-audit --no-fund
 npm test
 ```
 
-## Vercel AI SDK · When does the loop stop?
+## Vercel AI SDK
+
+A scripted model asks for A and B in one response. A writes, then throws. Even with one tool running at a time, B still writes before the first stop check.
 
 `npm run test:steps` runs eight cases on `ai@7.1.20` with `zod@4.6.7`. Both `generateText` and `streamText` run with default concurrency and with `toolCallConcurrency: 1`. The table shows the result for each of those four combinations.
 
@@ -27,7 +69,7 @@ The second model response contains only text. At concurrency 1, the test also ch
 
 [Runnable test](step-boundary.test.mjs) · [Issue #26220](https://github.com/vercel/ai/issues/26220#issuecomment-8095035123) · [Documentation PR #26829](https://github.com/vercel/ai/pull/26829)
 
-## Stripe · Which key survives a late retry?
+## Stripe request keys
 
 `npm run test:keys` runs five policies on both transfers and refunds with `stripe@23.4.0`. Each delivery starts a fresh Node process. The first request gets a synthetic connection reset, which triggers one SDK retry in this fixture.
 
@@ -43,13 +85,13 @@ The six attempts are A, its SDK retry, the same event again, a new event for A, 
 
 Each row compares all 15 pairs of attempts. A **split** gives different keys to the same approval. A **collision** gives the same key to different approvals. The last two policies agree for five attempts. Only the final A distinguishes them.
 
-Both endpoints produced the traces above. The fixture supplies the approval mapping and checks outgoing headers. Settlement, key expiry and concurrent delivery are outside its scope.
+Both endpoints produced the traces above. The test compares the CLI with a direct pair scan of the outbound headers. Each GitHub Actions run includes a summary table. The fixture supplies the approval mapping and checks outgoing headers. Settlement, key expiry and concurrent delivery are outside its scope.
 
 [Runnable test](request-identity.test.cjs) · [Delivery process](stripe-delivery.cjs) · [Stripe #612](https://github.com/stripe/ai/issues/612#issuecomment-8104155651)
 
 ---
 
-The following notes link to separate experiments. The 18 tests above cover the Vercel and Stripe examples.
+The following notes link to separate experiments.
 
 ## OpenAI Agents SDK
 
@@ -63,6 +105,8 @@ Median time between tool requests over five runs on MCP 2.4.0 with a 250 ms dela
 | `-32001` | 2.3 ms | 255.4 ms |
 
 [Report #6840](https://github.com/openai/openai-agents-python/issues/6840) · [Version comparison](https://github.com/openai/openai-agents-python/issues/6840#issuecomment-7893642724) · [Maintainer’s fix](https://github.com/openai/openai-agents-python/pull/6842) · [Measurements and regression test](https://github.com/openai/openai-agents-python/pull/6842#issuecomment-7894726446)
+
+[Reproduce the release comparison](https://github.com/svsd-0001/onesend-retry-after) · Separate measurements on versions 0.28.0, 0.29.0 and 0.30.0 with a control error.
 
 ## OneSend
 

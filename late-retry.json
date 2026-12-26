@@ -1,0 +1,8 @@
+[
+  { "operation": "A", "key": "k1" },
+  { "operation": "A", "key": "k1" },
+  { "operation": "A", "key": "k1" },
+  { "operation": "A", "key": "k1" },
+  { "operation": "B", "key": "k2" },
+  { "operation": "A", "key": "k3" }
+]
