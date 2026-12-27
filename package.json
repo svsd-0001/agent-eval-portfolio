@@ -5,8 +5,8 @@
   "description": "Reproduce tool execution order and Stripe request keys without external calls.",
   "engines": { "node": ">=24" },
   "scripts": {
-    "test": "node --disable-warning=ExperimentalWarning --test step-boundary.test.mjs request-identity.test.cjs trace-keys.test.cjs trace-formats.test.cjs trace-viewer.test.cjs",
-    "test:trace": "node --test trace-keys.test.cjs trace-formats.test.cjs trace-viewer.test.cjs",
+    "test": "node --disable-warning=ExperimentalWarning --test step-boundary.test.mjs request-identity.test.cjs trace-keys.test.cjs trace-formats.test.cjs trace-viewer.test.cjs replay.test.cjs",
+    "test:trace": "node --test trace-keys.test.cjs trace-formats.test.cjs trace-viewer.test.cjs replay.test.cjs",
     "test:steps": "node --test step-boundary.test.mjs",
     "test:keys": "node --disable-warning=ExperimentalWarning --test request-identity.test.cjs"
   },

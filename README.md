@@ -2,13 +2,32 @@
 
 **Did a retry change its idempotency key? Did two separate operations share one?** Trace Keys checks both rules in a local CSV, JSONL or JSON file. It shows the first conflicting attempts and saves a two-row example with fresh labels.
 
-[**Download the offline kit**](https://github.com/svsd-0001/agent-eval-portfolio/releases) · [Русский](TRACE-RU.md) · [Command line](#check-a-trace-without-installing-packages) · [Stripe](#stripe-request-keys) · [Vercel](#vercel-ai-sdk) · [CI](https://github.com/svsd-0001/agent-eval-portfolio/actions/workflows/reproduce.yml)
+[**Try the live demo**](https://svsd-0001.github.io/agent-eval-portfolio/) · [Download the offline kit](https://github.com/svsd-0001/agent-eval-portfolio/releases/download/trace-keys-v0.1.0/trace-keys-0.1.0.zip) · [Русский](TRACE-RU.md) · [CLI](#check-a-trace-without-installing-packages) · [SDK tests](#run-the-sdk-experiments) · [CI](https://github.com/svsd-0001/agent-eval-portfolio/actions/workflows/reproduce.yml)
+
+## What changes on attempt six?
+
+Two policies agree on the first five requests. At the sixth, approval A returns after B. A handler that remembers only the most recent approval gives A a fresh key. Storing a key for each approval keeps the original.
+
+[![Trace Keys Replay. The last approval policy changes A from K1 to K3 and produces four conflicting pairs. A key per approval produces zero.](replay.png)](https://svsd-0001.github.io/agent-eval-portfolio/)
+
+1. [Start at attempt five](https://svsd-0001.github.io/agent-eval-portfolio/#ARDABA-latest-5). Both policies have zero conflicting pairs.
+2. Advance one step. **Last approval only** now has four conflicts because A already appeared four times.
+3. [Switch to Key per approval](https://svsd-0001.github.io/agent-eval-portfolio/#ARDABA-stored-6). The same six requests have zero conflicts.
+
+Build your own sequence of up to twelve attempts. **Copy replay link** preserves the sequence, policy and current step. **Save trace as JSON** exports only the visible attempts so you can run them through the CLI.
+
+The [demo](docs/index.html) uses synthetic inputs only. Its default sequence matches the [offline Stripe SDK tests](#stripe-request-keys). Other sequences are simulations. To check your own data, use the local viewer or CLI below.
 
 ## Try it in a browser
 
 Open `trace-keys.html` from the extracted kit. You can also [view the standalone file](trace-keys.html) on GitHub and click **Download raw file**. The viewer has six built-in examples, English and Russian controls, and a 2 MiB input limit. It runs locally without a server.
 
+<details>
+<summary>Preview the offline viewer</summary>
+
 [![The offline viewer highlights attempts 1 and 6. Four of ten same-operation pairs have different keys.](trace-keys.png)](trace-keys.html)
+
+</details>
 
 1. Start with **Late retry**. Operation A appears four times with key k1. After B runs, A returns with key k3. The first disagreement is between attempts **1 and 6**.
 2. Change the final `A,k3` to `A,k1` and click **Check trace**. All four conflicts disappear.
@@ -74,6 +93,7 @@ The CLI reads the entire file into memory, then counts up to one million attempt
 
 - [44,168 equality patterns](trace-keys.test.cjs) for operations and keys through six attempts.
 - [144,117 equality patterns](trace-formats.test.cjs) for scopes, operations and keys through five attempts.
+- [Replay tests](replay.test.cjs) match the default example to the SDK fixture and compare 5,461 synthetic sequences through seven attempts across five policies with the CLI counter.
 - [Viewer tests](trace-viewer.test.cjs) check all six examples, replay both types of export and require matching `TRACE CORE` blocks in the CLI and HTML. Keep those two blocks identical when editing the counter.
 
 ```sh
@@ -82,7 +102,7 @@ npm run test:trace
 
 ## Run the SDK experiments
 
-Node 24.24.0 · 15 checker tests, 8 Vercel cases and 10 Stripe cases. Installation uses the npm registry or a populated cache. The tests use a scripted model, an in-memory HTTP client and temporary SQLite files. No credentials are needed.
+Node 24.24.0 · 15 checker tests, 3 replay tests, 8 Vercel cases and 10 Stripe cases. Installation uses the npm registry or a populated cache. The tests use a scripted model, an in-memory HTTP client and temporary SQLite files. No credentials are needed.
 
 ```sh
 npm ci --ignore-scripts --no-audit --no-fund

@@ -11,6 +11,7 @@ const { DatabaseSync } = require('node:sqlite');
 const { analyze } = require('./trace-keys.cjs');
 
 // The fixture supplies the approval mapping before any handler runs.
+// BEGIN SDK FIXTURE
 const deliveries = [
   ['evt1', 'A', 'reset'], // first attempt and SDK retry
   ['evt1', 'A', 'ok'],    // same event again
@@ -29,6 +30,7 @@ const expected = {
   latest: { trace: '111123', splits: 4, collisions: 0 },
   stored: { trace: '111121', splits: 0, collisions: 0 },
 };
+// END SDK FIXTURE
 
 function score(attempts) {
   const names = new Map();
