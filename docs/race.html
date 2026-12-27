@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; img-src data:">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Replay all 20 ways two workers can process one order. Change the outgoing key or the printer’s duplicate handling. Check every step against SQLite.">
+<title>Trace Keys · Race Lab · SV#SD</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F0442E'/%3E%3Cpath stroke='%23171717' stroke-width='4' d='M13 4l-4 24m14-24-4 24M5 11h23M3 21h23'/%3E%3C/svg%3E">
+<style>
+:root{--ink:#171717;--red:#F0442E;--cream:#F5F0DC;--ivory:#F8F7F1;--grey:#5c5b55;--line:#d9d7ca;--mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--ivory);font:16px/1.45 Arial,Helvetica,sans-serif}
+h1,h2,p{margin:0}
+button,a{color:inherit;touch-action:manipulation}
+button{font:inherit;background:none;border:0;padding:0;border-radius:6px;cursor:pointer}
+button:disabled{opacity:.42;cursor:default}
+button:not(:disabled):active{transform:translateY(1px)}
+:focus-visible{outline:3px solid #d0321e;outline-offset:3px}
+a,.links button{text-underline-offset:4px;text-decoration:underline}
+a:hover,.links button:hover{text-decoration-thickness:2px}
+.wrap{width:min(1160px,93%);margin:auto}
+nav,.hero,.controls,.controls>div,.flex,.stats,.transport,.links,.legend,.legend>span{display:flex;align-items:center}
+header{background:var(--ink);color:var(--cream)}
+nav{height:64px;gap:14px}
+nav strong{font-size:21px;letter-spacing:-.05em}
+.brand svg{display:block;width:103px;height:auto}
+.trail{font-size:17px;color:#c3bfae;margin-left:-7px}
+.source{margin-left:auto;font-size:14px;text-decoration:none}
+.source:hover{text-decoration:underline}
+#lang{padding:8px 11px;border:1px solid #6e6c63;font:bold 13px var(--mono);margin-left:7px}
+.hero,.flex,.controls,.stats{justify-content:space-between}
+.hero{gap:30px;padding:31px 0 23px}
+h1{font-size:clamp(36px,4.7vw,62px);letter-spacing:-.07em;line-height:1.04}
+em{display:inline-block;font-style:normal;color:#d93720}
+.hero p{margin-top:11px;color:var(--grey);max-width:820px}
+.stamp{flex:none;font:600 12px var(--mono);letter-spacing:.28em;text-align:center}
+.bars{height:37px;width:137px;margin-bottom:6px;background:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 4px,currentColor 4px 5px,transparent 5px 8px,currentColor 8px 12px,transparent 12px 14px,currentColor 14px 15px,transparent 15px 17px,currentColor 17px 20px,transparent 20px 21px,currentColor 21px 22px,transparent 22px 26px)}
+.controls{gap:28px;border-top:1px solid var(--line);padding:17px 0 21px}
+.controls>div{flex:1;gap:18px}
+.controls strong,.legend,#order,th,.stats span{font:bold 12px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.055em}
+.controls strong{color:var(--grey)}
+.toggle{display:flex;flex:1;border:1px solid var(--line);padding:3px;border-radius:9px;background:#eeede5}
+.toggle button{flex:1;padding:9px 5px;font-weight:600;font-size:14px}
+.toggle button:hover{background:#e2e0d6}
+.toggle button[aria-pressed=true]{background:var(--ink);color:white}
+.toggle button[aria-pressed=true]:before{content:'';display:inline-block;width:7px;height:7px;background:var(--red);margin:0 9px 2px 0}
+.grid{display:grid;grid-template-columns:1.15fr 1fr;gap:20px}
+section{min-width:0;padding:25px;border-radius:15px}
+.stage{color:var(--cream);background:var(--ink);display:flex;flex-direction:column}
+.flex{gap:12px;min-height:33px}
+h2{font-size:clamp(22px,2.1vw,27px);line-height:1.08;letter-spacing:-.045em}
+#order{font-size:16px;letter-spacing:.18em;color:#ff705b}
+.stats{margin:16px 0 11px;padding:12px 0;border-block:1px solid #45443f}
+.stats>div{display:flex;align-items:center;gap:10px}
+.stats b,#count{font-size:38px;line-height:1;font-weight:700;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+.stats span,th{color:#c5c2b4}
+table{width:100%;border-spacing:0;border-collapse:collapse;table-layout:fixed;text-align:center;font:14px/1 var(--mono)}
+th,td{height:34px;padding:0 2px}
+th:first-child{width:6%}
+th:nth-child(4){width:14%}
+th{height:29px;font-size:11px}
+td:first-child{color:#afada3;font-size:12px}
+td{border-bottom:1px solid #343432}
+td.event{background:#292927}
+td b{color:#fff}
+td.extra,.stale{color:#ff735e}
+td.extra{font-weight:bold}
+.current td{background:#3a3933}
+.current td.event{background:#4b4940;box-shadow:inset 3px 0 var(--red)}
+.future td.event{color:#a6a391}
+.transport{gap:13px;margin:17px 0 14px}
+.transport button{height:38px;min-width:41px;border:1px solid #686863;font:bold 20px/1 Arial}
+.transport button:enabled:hover,#lang:hover{background:#393936}
+#progress{font:bold 14px var(--mono)}
+#play{background:var(--red);color:#111;border:0;font-size:14px;padding:0 14px;min-width:106px;margin-right:auto}
+#play:hover{background:#ff705b}
+#icon{display:inline-block;width:0;height:0;border-left:9px solid;border-top:6px solid transparent;border-bottom:6px solid transparent;margin-right:9px;vertical-align:-1px}
+#icon.pause{width:9px;height:12px;border:0;border-inline:3px solid}
+.note,.overview p,.limits,details{font-size:14px;line-height:1.48}
+.note{color:#e4e1d1;min-height:3em}
+.overview{background:white;border:1px solid var(--line);display:flex;flex-direction:column}
+#count{white-space:nowrap;color:#65645b;font-size:24px}
+#double{color:#c92915;font-size:37px}
+#double.zero{color:var(--ink)}
+.overview p{color:var(--grey);margin-top:13px}
+#matrix{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:17px 0 14px;flex:1}
+#matrix button{display:flex;align-items:center;justify-content:center;gap:8px;padding:4px 0;min-height:42px;font:600 14px var(--mono);letter-spacing:.035em;background:#f4f3ec}
+#matrix button:before,.legend i{content:'';display:block;width:4px;height:13px;background:currentColor}
+#matrix .twice,.legend .twice{color:#9e2919}
+#matrix .twice{background:#ffdfd7}
+#matrix .twice:before,.legend .twice{box-shadow:5px 0 currentColor;margin-right:5px}
+#matrix button:hover{outline:2px solid currentColor}
+#matrix button[aria-pressed=true]{background:var(--ink);color:white}
+#matrix button[aria-pressed=true]:before{color:var(--cream)}
+#matrix .twice[aria-pressed=true]:before{color:#ff725f}
+.legend{gap:27px;color:var(--grey);font-size:11px}
+.legend>span{gap:8px}
+.overview .why{color:var(--ink);border-top:1px solid var(--line);padding-top:14px;margin-top:18px;min-height:5.5em}
+.links{gap:8px 25px;flex-wrap:wrap;font-size:14px;font-weight:600;padding:19px 0}
+.links button,.links a{padding:6px 0}
+details{border-block:1px solid var(--line);padding:16px 0}
+summary{font-weight:600;cursor:pointer}
+details p{max-width:84ch;margin:12px 0 0}
+code{font:600 14px var(--mono);overflow-wrap:anywhere}
+.limits{color:var(--grey);margin:16px 0 35px}
+@media(max-width:1080px){
+  section{padding:19px}.grid{gap:14px;grid-template-columns:1.1fr 1fr}
+  .stats>div{gap:6px}.stats span{font-size:11px}#matrix{gap:5px}#matrix button{font-size:12px;gap:6px}
+  .controls>div{align-items:flex-start;flex-direction:column;gap:6px}.toggle{width:100%}.controls{gap:16px}
+}
+@media(max-width:880px){
+  .wrap{max-width:690px}.grid{grid-template-columns:1fr}.stamp{display:none}.hero{padding:22px 0 16px}
+  .hero p{font-size:15px}.overview .why{min-height:0}#matrix button{font-size:14px}
+  .toggle button{font-size:13px}.controls{padding:13px 0 15px}
+}
+@media(max-width:610px){
+  nav{height:55px;gap:8px}.trail{display:none}.brand svg{width:80px}nav strong{font-size:17px}
+  .source{font-size:12px}#lang{font-size:12px;padding:7px;margin:0}
+  h1{font-size:clamp(28px,8.35vw,41px);letter-spacing:-.065em}.hero p{font-size:14px;margin-top:8px}
+  .controls{display:grid;grid-template-columns:auto 1fr;gap:8px 10px;align-items:center}
+  .controls>div{display:contents}.controls strong{font-size:11px;letter-spacing:0}
+  .toggle button{padding:8px 2px}.toggle button[aria-pressed=true]:before{display:none}
+  .stats b{font-size:29px}.stats span,th{font-size:10px;letter-spacing:0}
+  .stats{margin:10px 0;padding:9px 0}.stats>div{gap:4px}
+  section{padding:15px;border-radius:11px}h2{font-size:21px}#order{font-size:14px}
+  td{height:31px;font-size:12px}th{height:23px}
+  #matrix button{font-size:12px;gap:5px;letter-spacing:0}
+  .links{gap:8px 17px;padding:13px 0}.links,.note,.overview p{font-size:13px}
+  .transport{gap:9px;margin:14px 0 12px}.note{min-height:4.5em}
+  #double{font-size:30px}#count{font-size:19px}.overview .flex{gap:4px}
+}
+@media(max-width:385px){
+  .controls strong{max-width:62px}#outbound{font-size:9px} .wrap{width:95%}section{padding:12px}.controls strong{font-size:10px}
+  .toggle button{font-size:12px}.stats span{font-size:9px}.stats b{font-size:25px}
+  #matrix button{font-size:11px}#matrix{gap:4px}#matrix button:before{width:3px}
+  td{font-size:11px}.transport{gap:7px}#play{min-width:87px;padding:0 9px}
+  #progress{font-size:12px}h2{font-size:19px}.source{font-size:11px}
+}
+</style>
+</head>
+<body>
+<header><nav class="wrap"><div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 258" role="img" aria-labelledby="wordmark">
+<title id="wordmark">SV#SD</title>
+<rect x="0" y="0" width="292" height="258" fill="#F5F0DC"/>
+<rect x="292" y="0" width="216" height="258" fill="#F0442E"/>
+<rect x="508" y="0" width="292" height="258" fill="#171717"/>
+<g transform="translate(34 33) scale(1.1 1.2)"><path fill-rule="evenodd" transform="translate(0)" fill="#F0442E" d="M98 54H60V37Q60 28 50 28Q40 28 40 37V44C40 54 49 58 61 66L73 74C91 86 99 97 99 117V124Q99 162 50 162Q1 162 1 124V105H40V123Q40 132 50 132Q60 132 60 123V116C60 106 54 102 41 93L29 85C10 72 2 62 2 42V35Q2 -2 50 -2Q98 -2 98 35Z"/>
+<path fill-rule="evenodd" transform="translate(104)" fill="#F0442E" d="M0 0H40L51 111L62 0H102L80 160H22Z"/></g>
+<g transform="translate(318 33) scale(1.36 1.2)"><path fill-rule="evenodd" transform="translate(0)" fill="#171717" d="M36 0H62L56 35H81L87 0H113L107 35H129L124 63H102L96 97H118L113 125H91L85 160H59L65 125H40L34 160H8L14 125H-8L-3 97H19L25 63H3L8 35H30ZM51 63L45 97H70L76 63Z"/></g>
+<g transform="translate(542 33) scale(1.1 1.2)"><path fill-rule="evenodd" transform="translate(0)" fill="#F5F0DC" d="M98 54H60V37Q60 28 50 28Q40 28 40 37V44C40 54 49 58 61 66L73 74C91 86 99 97 99 117V124Q99 162 50 162Q1 162 1 124V105H40V123Q40 132 50 132Q60 132 60 123V116C60 106 54 102 41 93L29 85C10 72 2 62 2 42V35Q2 -2 50 -2Q98 -2 98 35Z"/>
+<path fill-rule="evenodd" transform="translate(106)" fill="#F5F0DC" d="M0 0H50Q98 0 98 42V118Q98 160 50 160H0ZM39 30V130H47Q59 130 59 117V43Q59 30 47 30Z"/></g>
+</svg></div><strong>Race Lab</strong><span class="trail">/ Trace Keys</span>
+<a class="source" href="https://github.com/svsd-0001/agent-eval-portfolio/blob/main/race.cjs">GitHub</a>
+<button id="lang">RU</button></nav></header>
+<main class="wrap">
+  <div class="hero">
+    <div><h1><span data-i="one"></span> <em data-i="two"></em></h1>
+    <p data-i="lead"></p></div>
+    <div class="stamp" aria-hidden="true"><div class="bars"></div>ORDER / 0001</div>
+  </div>
+  <noscript>Enable JavaScript for the simulator, or run node race.cjs locally.</noscript>
+  <div class="controls">
+    <div role="group" aria-labelledby="outbound"><strong id="outbound" data-i="outbound"></strong>
+      <div class="toggle"><button id="local" data-i="local"></button><button id="stored" data-i="stored"></button></div></div>
+    <div role="group" aria-labelledby="receiver"><strong id="receiver" data-i="receiver"></strong>
+      <div class="toggle"><button id="dedupe" data-i="dedupe"></button><button id="all" data-i="all"></button></div></div>
+  </div>
+  <div class="grid">
+    <section class="stage" aria-labelledby="run">
+      <div class="flex"><h2 id="run" data-i="run"></h2><code id="order"></code></div>
+      <div class="stats" aria-live="polite" aria-atomic="true">
+        <div><b id="rows"></b> <span data-i="rows"></span></div>
+        <div><b id="requests"></b> <span data-i="requests"></span></div>
+        <div><b id="effects"></b> <span data-i="effects"></span></div>
+      </div>
+      <table aria-labelledby="run">
+        <thead><tr><th>#</th><th data-i="a"></th><th data-i="b"></th><th data-i="db"></th><th data-i="printer"></th></tr></thead>
+        <tbody id="steps"></tbody>
+      </table>
+      <div class="transport">
+        <button id="play"><span aria-hidden="true" id="icon"></span><span id="playText"></span></button>
+        <button id="prev">←</button><span id="progress"></span><button id="next">→</button>
+      </div>
+      <p class="note" id="note" role="status"></p>
+    </section>
+    <section class="overview" aria-labelledby="overview">
+      <div class="flex"><h2 id="overview" data-i="overview"></h2><strong id="count"><span id="double"></span><span> / 20</span></strong></div>
+      <p data-i="hint"></p>
+      <div id="matrix"></div>
+      <div class="legend"><span><i></i><span data-i="once"></span></span><span><i class="twice"></i><span data-i="twice"></span></span></div>
+      <p class="why" id="why"></p>
+    </section>
+  </div>
+  <div class="links">
+    <button id="share" hidden data-i="share"></button>
+    <button id="save" data-i="save"></button>
+    <a href="./index.html" data-i="retries"></a>
+    <a href="https://github.com/svsd-0001/agent-eval-portfolio#two-workers-one-order" data-i="source"></a>
+    <span role="status" id="status"></span>
+  </div>
+  <details>
+    <summary data-i="method"></summary>
+    <p data-i="math"></p><p data-i="assumptions"></p>
+    <p><code id="command"></code></p><p data-i="export"></p>
+  </details>
+  <p class="limits" data-i="limits"></p>
+</main>
+<script>
+'use strict';
+// BEGIN RACE MODEL
+// Each six-bit mask with three set bits selects B's slots. A takes the rest.
+function schedules() {
+  const list = [];
+  for (let mask = 0; mask < 64; mask++) {
+    const order = mask.toString(2).padStart(6, '0').replaceAll('0', 'A').replaceAll('1', 'B');
+    if (order.split('A').length === 4) list.push(order);
+  }
+  return list;
+}
+
+function replay(schedule, policy = 'local', receiver = 'dedupe') {
+  if (!schedules().includes(schedule) || !['local', 'stored'].includes(policy) ||
+      !['dedupe', 'all'].includes(receiver)) throw new TypeError('Invalid replay');
+  const steps = [], trace = [];
+  let stored = null, effects = 0;
+  const local = { A: 'K1', B: 'K2' };
+  const phases = { A: ['read', 'claim', 'send'], B: ['read', 'claim', 'send'] };
+  for (const worker of schedule) {
+    const action = phases[worker].shift();
+    let result, key = local[worker];
+    if (action === 'read') {
+      result = stored === null ? 'miss' : 'hit';
+      if (stored) local[worker] = key = stored;
+    } else if (action === 'claim') {
+      result = stored === null ? 'inserted' : 'conflict';
+      stored ??= key;
+    } else {
+      // The order never changes after the first successful insert.
+      if (policy === 'stored') key = stored;
+      const repeat = receiver === 'dedupe' && trace.some(row => row.key === key);
+      result = repeat ? 'replayed' : 'applied';
+      if (!repeat) effects++;
+      trace.push({ operation: 'order-1', key });
+    }
+    steps.push({ worker, action, key, stored, result });
+  }
+  return { schedule, policy, receiver, steps, rows: Number(stored !== null),
+    requests: trace.length, effects, trace };
+}
+// END RACE MODEL
+
+const words = {
+  one: ['One order.', 'Один заказ.'], two: ['Two labels?', 'Две этикетки?'],
+  lead: ['Two workers try to print the same label. Change the key they send and see how the printer handles repeats.',
+    'Два потока печатают одну этикетку. Выбери ключ и задай принтеру правило для повторных запросов.'],
+  outbound: ['Send', 'Отправлять'], receiver: ['Printer', 'Печать'],
+  local: ['Local key', 'Свой ключ'], stored: ['Stored key', 'Ключ из БД'],
+  dedupe: ['Once per key', 'По ключу'], all: ['Every request', 'Каждый запрос'],
+  run: ['Selected run', 'Сценарий'], rows: ['DB rows', 'Строк в БД'],
+  requests: ['Requests', 'Запросов'], effects: ['Labels', 'Этикеток'],
+  a: ['Worker A', 'Поток A'], b: ['Worker B', 'Поток B'], db: ['DB', 'БД'], printer: ['Printer', 'Принтер'],
+  miss: ['Pick', 'Взял'], hit: ['Read', 'Нашёл'], inserted: ['Write', 'Запись'],
+  conflict: ['Reject', 'Отказ'], send: ['Send', 'Шлёт'], applied: ['Printed', 'Печать'], replayed: ['Skipped', 'Пропуск'],
+  prev: ['Previous step', 'Шаг назад'], next: ['Next step', 'Шаг вперёд'],
+  pause: ['Pause', 'Пауза'], play: ['Play', 'Пуск'], again: ['Replay', 'Повтор'],
+  start: ['The database is empty. A and B will each look up the order, try to insert a key and send a print request.',
+    'База пуста. У A и B по три шага. Каждый ищет заказ, пробует записать ключ и отправляет запрос.'],
+  different: ['Neither worker found the order. The database rejected one key, but its worker sent it anyway. The printer saw two distinct jobs.',
+    'Оба увидели пустую базу. Один из ключей не попал в БД, но ушёл на печать. Для принтера это два разных задания.'],
+  same: ['The second worker found the existing key on its first read. Both requests used that key, so the printer skipped the repeat.',
+    'Второй поток сразу прочитал сохранённый ключ. Запросы совпали по ключу, и принтер пропустил повтор.'],
+  fixed: ['The losing worker used the key that won the insert. Both requests carried the same key. The printer skipped the repeat.',
+    'После отказа в записи поток взял из базы уже сохранённый ключ. Принтер получил два запроса с одним ключом и пропустил повтор.'],
+  allSame: ['Both requests carry the same key. The printer ignores it and prints twice. A key check alone would miss this duplicate.',
+    'Ключи совпали, но принтер их игнорирует. Проверка ключей пройдёт, хотя напечатаны две этикетки.'],
+  allDifferent: ['The requests carry different keys and the printer accepts every request. Switch to the stored key to isolate the printer’s behavior.',
+    'Ключи различаются, и принтер принимает каждый запрос. Выбери ключ из БД, чтобы проверить поведение принтера при одинаковых ключах.'],
+  overview: ['Runs with two labels', 'Две этикетки'], once: ['1 label', '1 этикетка'], twice: ['2 labels', '2 этикетки'],
+  hint: ['Pick a run. Each letter gives that worker one step.',
+    'Выбери любой из 20 сценариев. Каждая буква даёт ход одному из двух потоков.'],
+  whyLocal: ['Look for AB or BA at the start. In those 12 runs both workers read before either writes. Each keeps its own key.',
+    'Посмотри на первые две буквы. В 12 сценариях с AB или BA оба успевают прочитать пустую базу и каждый сохраняет свой ключ.'],
+  whyStored: ['The same 12 runs still have two initial misses. Reading the winning key after the insert makes both requests agree in all 20 runs.',
+    'В тех же 12 сценариях оба сначала видят пустую базу. После попытки записи каждый читает ключ из БД. Теперь ключи совпадают во всех 20.'],
+  whyAll: ['Every run sends two requests. Without a check at the printer, every run prints two labels, even if both requests carry the same key.',
+    'Во всех сценариях уходят два запроса. Без проверки на принтере каждый запрос печатает этикетку, даже когда ключ один и тот же.'],
+  share: ['Copy replay link', 'Скопировать ссылку'], copied: ['Copied', 'Скопировано'],
+  manual: ['Copy the address from the browser bar.', 'Скопируй адрес из строки браузера.'],
+  save: ['Save requests · JSON', 'Скачать запросы · JSON'],
+  retries: ['Retry demo', 'Демка повторов'], source: ['SQLite experiment', 'Опыт с SQLite'],
+  method: ['How to reproduce the count', 'Как воспроизвести результат'],
+  math: ['Each worker looks up the order, tries to insert its key, then sends one request. Choose three of six slots for A. That leaves three for B and gives 20 schedules. If the first two letters differ, there are two possible starts and six ways to fill the four remaining slots. That gives 12 runs with two initial misses.',
+    'Каждый поток ищет запись заказа, пытается вставить ключ и отправляет один запрос. Для трёх шагов A есть 20 способов выбрать места из шести. Остальные места занимает B. Если первые две буквы разные, есть два начала и шесть способов заполнить четыре оставшихся места. Так получаются 12 сценариев, где оба сначала видят пустую базу.'],
+  assumptions: ['One immutable order, one unique row, one deduplication window. A picks K1 on a miss, B picks K2. A hit always reuses the saved key. Inserts never overwrite it. The browser simulates the store. Run the same case in the repository with Node 24 and two SQLite connections.',
+    'Один неизменный заказ, одна уникальная строка и один период учёта повторов. Если строки нет, A выбирает K1, а B выбирает K2. Если есть, оба читают её ключ. Перезаписи нет. Браузер моделирует базу. В репозитории тот же пример запускается на Node 24 с двумя подключениями к SQLite.'],
+  export: ['The export contains only requests sent through the current step. Trace Keys checks their keys. Print outcomes appear in the full CLI replay with --json.',
+    'В JSON попадают только запросы, отправленные к текущему шагу. Trace Keys проверяет их ключи. Результат печати есть в полном отчёте консольной команды с флагом --json.'],
+  limits: ['Counts cover complete step orders. They give no estimate of real traffic. No crashes, timeouts, network calls or physical printing.',
+    'Счётчики охватывают все порядки шагов модели. По ним нельзя оценить частоту в реальной системе. Здесь нет сбоев, тайм-аутов, сетевых запросов и настоящей печати.']
+};
+
+const $ = id => document.getElementById(id);
+let ru = navigator.language.toLowerCase().startsWith('ru');
+const t = name => words[name][Number(ru)];
+const orders = schedules();
+let order, policy, receiver, step, timer;
+function loadLink() {
+  const match = /^#([AB]{6})-(local|stored)-(dedupe|all)(?:-([0-6]))?$/.exec(location.hash);
+  if (match && orders.includes(match[1])) {
+    [, order, policy, receiver] = match;
+    step = Number(match[4] ?? 6);
+  } else {
+    order = 'ABABAB';
+    policy = 'local';
+    receiver = 'dedupe';
+    step = 6;
+  }
+}
+function translate() {
+  document.documentElement.lang = ru ? 'ru' : 'en';
+  document.querySelectorAll('[data-i]').forEach(el => { el.textContent = t(el.dataset.i); });
+  $('lang').textContent = ru ? 'EN' : 'RU';
+  $('lang').setAttribute('aria-label', ru ? 'English' : 'Русский');
+  for (const id of ['prev', 'next']) $(id).setAttribute('aria-label', t(id));
+}
+
+function explain(run) {
+  if (step === 0) return t('start');
+  const { worker: w, result, key: k, stored: s } = run.steps[step - 1];
+  if (step === 6) {
+    const split = run.trace[0].key !== run.trace[1].key;
+    if (receiver === 'all') return t(split ? 'allDifferent' : 'allSame');
+    if (split) return t('different');
+    return t(run.steps.some(r => r.result === 'hit') ? 'same' : 'fixed');
+  }
+  if (result === 'miss') return ru ? w+' не находит строку и выбирает '+k+'. Пока в базе ничего не изменилось.'
+    : w+' finds no row and picks '+k+'. The database is still empty.';
+  if (result === 'hit') return ru ? w+' находит ключ '+k+' в базе и запоминает его.'
+    : w+' finds '+k+' in the database and keeps it.';
+  if (result === 'inserted') return ru ? w+' первым записывает ключ '+s+'. Теперь изменить его нельзя.'
+    : w+' inserts '+s+' first. Later inserts cannot change it.';
+  if (result === 'conflict') {
+    const outgoing = policy === 'local' ? k : s;
+    return ru ? 'Заказ уже есть в БД. Запись от '+w+' отклонена. В базе '+s+', а '+w+' отправит '+outgoing+'.'
+      : 'The row exists. '+w+' loses the insert. The database holds '+s+'. '+w+' will send '+outgoing+'.';
+  }
+  return ru ? w+' отправляет первый запрос с ключом '+k+'. Принтер печатает одну этикетку.'
+    : w+' sends the first request with '+k+'. The printer prints one label.';
+}
+
+function drawSteps(run) {
+  $('steps').replaceChildren();
+  run.steps.forEach((s, index) => {
+    const visible = index < step;
+    const row = $('steps').insertRow();
+    if (index + 1 === step) row.className = 'current';
+    if (!visible) row.className = 'future';
+    row.insertCell().textContent = index + 1;
+    for (const worker of 'AB') {
+      const cell = row.insertCell();
+      if (s.worker !== worker) continue;
+      cell.className = 'event';
+      if (visible) {
+        cell.textContent = t(s.action === 'send' ? 'send' : s.result) + ' ';
+        const key = document.createElement('b');
+        key.textContent = s.key;
+        cell.append(key);
+        if (s.key !== s.stored && s.stored) key.className = 'stale';
+      } else cell.textContent = '···';
+    }
+    row.insertCell().textContent = visible ? s.stored || '—' : '';
+    const out = row.insertCell();
+    if (visible && s.action === 'send') {
+      out.textContent = t(s.result);
+      if (index === 5 && run.effects === 2) out.className = 'extra';
+    }
+  });
+  const shown = run.steps.slice(0, step);
+  $('rows').textContent = Number(!!shown.at(-1)?.stored);
+  $('requests').textContent = shown.filter(s => s.action === 'send').length;
+  $('effects').textContent = shown.filter(s => s.result === 'applied').length;
+  for (const [id, en, one, few] of [['rows','DB row','Строка в БД',''], ['requests','Request','Запрос','Запроса'], ['effects','Label','Этикетка','Этикетки']]) {
+    const n = Number($(id).textContent);
+    $(id).nextElementSibling.textContent = n === 1 ? (ru ? one : en) : (ru && n === 2 ? few : t(id));
+  }
+  $('effects').classList.toggle('stale', $('effects').textContent === '2');
+  $('note').textContent = explain(run);
+}
+
+function drawMatrix() {
+  let total = 0;
+  for (const button of $('matrix').children) {
+    const schedule = button.dataset.schedule;
+    const twice = replay(schedule, policy, receiver).effects === 2;
+    if (twice) total++;
+    button.classList.toggle('twice', twice);
+    button.setAttribute('aria-pressed', order === schedule);
+    button.setAttribute('aria-label', schedule + ', ' + t(twice ? 'twice' : 'once'));
+  }
+  $('double').textContent = total;
+  $('double').classList.toggle('zero', total === 0);
+  $('why').textContent = t(receiver === 'all' ? 'whyAll' : policy === 'local' ? 'whyLocal' : 'whyStored');
+}
+
+const hosted = location.protocol === 'https:' || location.protocol === 'http:';
+function render() {
+  const run = replay(order, policy, receiver);
+  for (const id of ['local', 'stored', 'dedupe', 'all']) {
+    $(id).setAttribute('aria-pressed', id === policy || id === receiver);
+  }
+  $('order').textContent = order;
+  $('command').textContent = 'node race.cjs ' + [order, policy, receiver].join(' ');
+  $('progress').textContent = step + ' / 6';
+  $('prev').disabled = step === 0;
+  $('next').disabled = step === 6;
+  $('save').disabled = !run.steps.slice(0,step).some(s => s.action === 'send');
+  $('icon').classList.toggle('pause', !!timer);
+  $('playText').textContent = t(timer ? 'pause' : step === 6 ? 'again' : 'play');
+  $('status').textContent = '';
+  drawSteps(run);
+  drawMatrix();
+  if (hosted) {
+    const hash = '#' + [order, policy, receiver, step].join('-');
+    if (location.hash !== hash) history.replaceState(null, '', hash);
+  }
+}
+function stop() {
+  clearInterval(timer);
+  timer = null;
+}
+function move(to) {
+  stop();
+  step = to;
+  render();
+}
+for (const schedule of orders) {
+  const button = document.createElement('button');
+  button.dataset.schedule = schedule;
+  button.textContent = schedule;
+  button.onclick = () => { order = schedule; move(6); };
+  $('matrix').append(button);
+}
+for (const id of ['local', 'stored']) $(id).onclick = () => { policy = id; move(step); };
+for (const id of ['dedupe', 'all']) $(id).onclick = () => { receiver = id; move(step); };
+$('prev').onclick = () => move(step - 1);
+$('next').onclick = () => move(step + 1);
+$('play').onclick = () => {
+  if (timer) return move(step);
+  if (step === 6) step = 0;
+  timer = setInterval(() => {
+    if (++step === 6) stop();
+    render();
+  }, 1450);
+  render();
+};
+$('lang').onclick = () => { ru = !ru; translate(); render(); };
+$('save').onclick = () => {
+  const trace = replay(order, policy, receiver).trace.slice(0, Number($('requests').textContent));
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(trace, null, 2) + '\n'], { type: 'application/json' }));
+  link.download = 'requests-' + order + '-' + policy + '-' + step + '.json';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+};
+$('share').hidden = !hosted;
+$('share').onclick = async () => {
+  move(step);
+  try {
+    await navigator.clipboard.writeText(location.href);
+    $('status').textContent = t('copied');
+  } catch {
+    $('status').textContent = t('manual');
+  }
+};
+addEventListener('hashchange', () => { stop(); loadLink(); render(); });
+loadLink();
+translate();
+render();
+</script>
+</body>
+</html>

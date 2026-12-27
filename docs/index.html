@@ -36,6 +36,7 @@ nav strong{font-size:21px;letter-spacing:-.05em}
 h1{font-size:clamp(34px,4.4vw,55px);letter-spacing:-.065em}
 h1:after{content:'.';color:var(--red)}
 .hero p{margin-top:11px;color:var(--grey);font-size:16px;max-width:760px}
+.race{font-weight:bold;color:#ad2918}
 .preset{display:grid;gap:5px;flex-shrink:0}
 .preset label,.colnames,.stagehead,.meta,#length,#denom{font:600 12px/1.35 var(--mono);letter-spacing:.045em;text-transform:uppercase}
 .preset label,.colnames,#length,#denom{color:var(--grey)}
@@ -118,7 +119,7 @@ input[type=range]::-moz-range-thumb{background:var(--cream);width:16px;height:16
 <path fill-rule="evenodd" transform="translate(106)" fill="#F5F0DC" d="M0 0H50Q98 0 98 42V118Q98 160 50 160H0ZM39 30V130H47Q59 130 59 117V43Q59 30 47 30Z"/></g>
 </svg></div><strong>Trace Keys</strong><span class="trail">/ Replay</span><a class="source" href="https://github.com/svsd-0001/agent-eval-portfolio">GitHub</a><button type="button" id="lang">RU</button></nav></header>
 <main class="wrap">
- <div class="hero"><div><h1 data-i="title"></h1><p data-i="intro"></p></div>
+ <div class="hero"><div><h1 data-i="title"></h1><p><span data-i="intro"></span> <a class="race" href="./race.html" data-i="race"></a></p></div>
  <div class="preset"><label for="scenario" data-i="scenario"></label>
  <select id="scenario"><option value="ARDABA" data-i="late"></option><option value="ABA" data-i="compact"></option><option value="ARDB" data-i="duplicate"></option><option value="AB" data-i="distinct"></option><option value="A" data-i="start"></option><option value="custom" data-i="custom" disabled></option></select></div></div>
  <noscript>Enable JavaScript to run this local simulation.</noscript>
@@ -214,6 +215,7 @@ function compare(rows) {
 const $ = id => document.getElementById(id);
 const words = {
   title: ['One order. Two approvals', 'Один заказ. Две операции'],
+  race: ['Try two workers in Race Lab', 'Два потока в Race Lab'],
   intro: ['Step through the requests for A and B. See when a retry changes its key or two approvals share one.',
     'A и B — две независимые операции. Посмотри, когда ключ меняется при повторе или совпадает у разных операций.'],
   scenario: ['Example', 'Пример'], late: ['Late retry', 'Поздний повтор'],
