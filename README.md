@@ -4,6 +4,44 @@
 
 [**Try the live demo**](https://svsd-0001.github.io/agent-eval-portfolio/) · [Download the offline kit](https://github.com/svsd-0001/agent-eval-portfolio/releases/download/trace-keys-v0.1.0/trace-keys-0.1.0.zip) · [Русский](TRACE-RU.md) · [CLI](#check-a-trace-without-installing-packages) · [SDK tests](#run-the-sdk-experiments) · [CI](https://github.com/svsd-0001/agent-eval-portfolio/actions/workflows/reproduce.yml)
 
+## Two workers, one order
+
+[**Open Race Lab**](https://svsd-0001.github.io/agent-eval-portfolio/race.html) · [SQLite runner](race.cjs) · [Tests](race.test.cjs)
+
+Two workers get the same order. The database keeps one row. Can the printer still produce two shipping labels?
+
+[![Race Lab. Both workers read before either writes. The database keeps K1, but the printer receives K1 and K2 and prints twice.](race.png)](https://svsd-0001.github.io/agent-eval-portfolio/race.html#ABABAB-local-dedupe-6)
+
+Try [ABBAAB](https://svsd-0001.github.io/agent-eval-portfolio/race.html#ABBAAB-local-dedupe-4). Each letter advances that worker one step. A and B both find no row. B inserts K2. A loses its insert, **then sends first**. If A sends its own K1, a printer that remembers keys sees two jobs. [Use the stored key](https://svsd-0001.github.io/agent-eval-portfolio/race.html#ABBAAB-stored-dedupe-6) and it sees a repeat. [Print every request](https://svsd-0001.github.io/agent-eval-portfolio/race.html#ABBAAB-stored-all-6) and the duplicate comes back, even though the two exported keys still agree.
+
+| Key sent | Printer rule | Runs with different keys | Runs with two labels |
+| --- | --- | ---: | ---: |
+| Local | Once per key | 12/20 | 12/20 |
+| Stored | Once per key | 0/20 | 0/20 |
+| Local | Every request | 12/20 | 20/20 |
+| Stored | Every request | 0/20 | 20/20 |
+
+**Why 12?** Each worker looks up the order, tries to insert its key, then sends one request. Picking three of six slots for A gives 20 possible schedules. Both reads miss exactly when the first two letters differ. There are two such starts, AB and BA, each with six completions. All runs finish with one row and two requests. These counts describe the model only. Real workloads can favor particular schedules.
+
+Run from the repository root with Node 24. No package install is needed for this experiment.
+
+```sh
+node race.cjs
+node race.cjs ABBAAB stored dedupe
+node --test race.test.cjs
+```
+
+Add `--json` to either runner command to get all 80 runs or the selected run, including printer outcomes. The browser’s **Save requests** exports only the requests sent so far for [Trace Keys](#check-a-trace-without-installing-packages). The last two stored-key examples have identical request traces and different print counts. A request log alone cannot prove how many labels printed.
+
+<details>
+<summary>What the test covers</summary>
+
+The CLI uses two SQLite connections to a fresh temporary file. Each statement commits separately. A miss gives A the candidate K1 and B the candidate K2. A hit reuses the saved key. A unique order ID and `ON CONFLICT DO NOTHING` keep the first insert. The stored policy reads the committed key after the insert attempt. The local policy sends whatever the worker had after its initial lookup.
+
+A deterministic scheduler chooses the next worker at each step. The printer is an in-memory receiver with one deduplication window. There is one immutable operation, with no crashes, timeouts, later updates or real print jobs. The browser uses a separate JavaScript model. Tests compare all 480 step records against SQLite and predictions based on the positions of the letters.
+
+</details>
+
 ## What changes on attempt six?
 
 Two policies agree on the first five requests. At the sixth, approval A returns after B. A handler that remembers only the most recent approval gives A a fresh key. Storing a key for each approval keeps the original.
