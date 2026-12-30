@@ -1,0 +1,258 @@
+{
+  "baseline": {
+    "reviews": 0,
+    "queues": {
+      "A": 0,
+      "B": 0,
+      "C": 0
+    },
+    "caught": 0,
+    "fixed": 0,
+    "introduced": 0,
+    "untouched_errors": 100,
+    "remaining_errors": 100,
+    "loss": 140
+  },
+  "holdout": {
+    "50": {
+      "random": {
+        "reviews": 50,
+        "queues": {
+          "A": 4,
+          "B": 7,
+          "C": 39
+        },
+        "caught": 9,
+        "fixed": 4,
+        "introduced": 2,
+        "untouched_errors": 91,
+        "remaining_errors": 98,
+        "loss": 138
+      },
+      "error": {
+        "reviews": 50,
+        "queues": {
+          "A": 50,
+          "B": 0,
+          "C": 0
+        },
+        "caught": 21,
+        "fixed": 10,
+        "introduced": 4,
+        "untouched_errors": 79,
+        "remaining_errors": 94,
+        "loss": 134
+      },
+      "cost": {
+        "reviews": 50,
+        "queues": {
+          "A": 0,
+          "B": 0,
+          "C": 50
+        },
+        "caught": 6,
+        "fixed": 0,
+        "introduced": 0,
+        "untouched_errors": 94,
+        "remaining_errors": 100,
+        "loss": 140
+      },
+      "error_cost": {
+        "reviews": 50,
+        "queues": {
+          "A": 50,
+          "B": 0,
+          "C": 0
+        },
+        "caught": 21,
+        "fixed": 10,
+        "introduced": 4,
+        "untouched_errors": 79,
+        "remaining_errors": 94,
+        "loss": 134
+      },
+      "gain": {
+        "reviews": 50,
+        "queues": {
+          "A": 0,
+          "B": 50,
+          "C": 0
+        },
+        "caught": 11,
+        "fixed": 9,
+        "introduced": 1,
+        "untouched_errors": 89,
+        "remaining_errors": 92,
+        "loss": 132
+      }
+    },
+    "100": {
+      "random": {
+        "reviews": 100,
+        "queues": {
+          "A": 11,
+          "B": 11,
+          "C": 78
+        },
+        "caught": 19,
+        "fixed": 8,
+        "introduced": 3,
+        "untouched_errors": 81,
+        "remaining_errors": 95,
+        "loss": 135
+      },
+      "error": {
+        "reviews": 100,
+        "queues": {
+          "A": 100,
+          "B": 0,
+          "C": 0
+        },
+        "caught": 40,
+        "fixed": 16,
+        "introduced": 8,
+        "untouched_errors": 60,
+        "remaining_errors": 92,
+        "loss": 132
+      },
+      "cost": {
+        "reviews": 100,
+        "queues": {
+          "A": 0,
+          "B": 0,
+          "C": 100
+        },
+        "caught": 12,
+        "fixed": 2,
+        "introduced": 0,
+        "untouched_errors": 88,
+        "remaining_errors": 98,
+        "loss": 136
+      },
+      "error_cost": {
+        "reviews": 100,
+        "queues": {
+          "A": 100,
+          "B": 0,
+          "C": 0
+        },
+        "caught": 40,
+        "fixed": 16,
+        "introduced": 8,
+        "untouched_errors": 60,
+        "remaining_errors": 92,
+        "loss": 132
+      },
+      "gain": {
+        "reviews": 100,
+        "queues": {
+          "A": 0,
+          "B": 100,
+          "C": 0
+        },
+        "caught": 20,
+        "fixed": 15,
+        "introduced": 1,
+        "untouched_errors": 80,
+        "remaining_errors": 86,
+        "loss": 126
+      }
+    },
+    "200": {
+      "random": {
+        "reviews": 200,
+        "queues": {
+          "A": 20,
+          "B": 20,
+          "C": 160
+        },
+        "caught": 27,
+        "fixed": 11,
+        "introduced": 4,
+        "untouched_errors": 73,
+        "remaining_errors": 93,
+        "loss": 132
+      },
+      "error": {
+        "reviews": 200,
+        "queues": {
+          "A": 100,
+          "B": 100,
+          "C": 0
+        },
+        "caught": 60,
+        "fixed": 31,
+        "introduced": 9,
+        "untouched_errors": 40,
+        "remaining_errors": 78,
+        "loss": 118
+      },
+      "cost": {
+        "reviews": 200,
+        "queues": {
+          "A": 0,
+          "B": 0,
+          "C": 200
+        },
+        "caught": 14,
+        "fixed": 2,
+        "introduced": 1,
+        "untouched_errors": 86,
+        "remaining_errors": 99,
+        "loss": 138
+      },
+      "error_cost": {
+        "reviews": 200,
+        "queues": {
+          "A": 100,
+          "B": 100,
+          "C": 0
+        },
+        "caught": 60,
+        "fixed": 31,
+        "introduced": 9,
+        "untouched_errors": 40,
+        "remaining_errors": 78,
+        "loss": 118
+      },
+      "gain": {
+        "reviews": 200,
+        "queues": {
+          "A": 100,
+          "B": 100,
+          "C": 0
+        },
+        "caught": 60,
+        "fixed": 31,
+        "introduced": 9,
+        "untouched_errors": 40,
+        "remaining_errors": 78,
+        "loss": 118
+      }
+    }
+  },
+  "calibration": {
+    "A": {
+      "random": "0",
+      "error": "2/5",
+      "cost": "1",
+      "error_cost": "2/5",
+      "gain": "1/10"
+    },
+    "B": {
+      "random": "0",
+      "error": "1/5",
+      "cost": "1",
+      "error_cost": "1/5",
+      "gain": "4/25"
+    },
+    "C": {
+      "random": "0",
+      "error": "1/20",
+      "cost": "2",
+      "error_cost": "1/10",
+      "gain": "1/40"
+    }
+  },
+  "allocations_checked": 5151
+}

@@ -138,10 +138,12 @@ code{font:600 14px var(--mono);overflow-wrap:anywhere}
   td{font-size:11px}.transport{gap:7px}#play{min-width:87px;padding:0 9px}
   #progress{font-size:12px}h2{font-size:19px}.source{font-size:11px}
 }
+nav .repo-link{margin-left:0}
+@media(max-width:480px){nav .repo-link{display:none}}
 </style>
 </head>
 <body>
-<header><nav class="wrap"><div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 258" role="img" aria-labelledby="wordmark">
+<header><nav class="wrap"><a class="brand" id="mark" href="work.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 258" role="img" aria-labelledby="wordmark">
 <title id="wordmark">SV#SD</title>
 <rect x="0" y="0" width="292" height="258" fill="#F5F0DC"/>
 <rect x="292" y="0" width="216" height="258" fill="#F0442E"/>
@@ -151,8 +153,8 @@ code{font:600 14px var(--mono);overflow-wrap:anywhere}
 <g transform="translate(318 33) scale(1.36 1.2)"><path fill-rule="evenodd" transform="translate(0)" fill="#171717" d="M36 0H62L56 35H81L87 0H113L107 35H129L124 63H102L96 97H118L113 125H91L85 160H59L65 125H40L34 160H8L14 125H-8L-3 97H19L25 63H3L8 35H30ZM51 63L45 97H70L76 63Z"/></g>
 <g transform="translate(542 33) scale(1.1 1.2)"><path fill-rule="evenodd" transform="translate(0)" fill="#F5F0DC" d="M98 54H60V37Q60 28 50 28Q40 28 40 37V44C40 54 49 58 61 66L73 74C91 86 99 97 99 117V124Q99 162 50 162Q1 162 1 124V105H40V123Q40 132 50 132Q60 132 60 123V116C60 106 54 102 41 93L29 85C10 72 2 62 2 42V35Q2 -2 50 -2Q98 -2 98 35Z"/>
 <path fill-rule="evenodd" transform="translate(106)" fill="#F5F0DC" d="M0 0H50Q98 0 98 42V118Q98 160 50 160H0ZM39 30V130H47Q59 130 59 117V43Q59 30 47 30Z"/></g>
-</svg></div><strong>Race Lab</strong><span class="trail">/ Trace Keys</span>
-<a class="source" href="https://github.com/svsd-0001/agent-eval-portfolio/blob/main/race.cjs">GitHub</a>
+</svg></a><strong>Race Lab</strong><span class="trail">/ Trace Keys</span>
+<a class="source" id="work" href="work.html">Work</a><a class="source repo-link" href="https://github.com/svsd-0001/agent-eval-portfolio/blob/main/race.cjs">GitHub</a>
 <button id="lang">RU</button></nav></header>
 <main class="wrap">
   <div class="hero">
@@ -302,7 +304,8 @@ const words = {
 };
 
 const $ = id => document.getElementById(id);
-let ru = navigator.language.toLowerCase().startsWith('ru');
+const requestedLanguage = new URLSearchParams(location.search).get('lang');
+let ru = requestedLanguage === 'ru' || (requestedLanguage !== 'en' && navigator.language.toLowerCase().startsWith('ru'));
 const t = name => words[name][Number(ru)];
 const orders = schedules();
 let order, policy, receiver, step, timer;
@@ -321,6 +324,8 @@ function loadLink() {
 function translate() {
   document.documentElement.lang = ru ? 'ru' : 'en';
   document.querySelectorAll('[data-i]').forEach(el => { el.textContent = t(el.dataset.i); });
+  $('mark').href = $('work').href = ru ? 'work.html?lang=ru' : 'work.html';
+  $('work').textContent = ru ? 'Работы' : 'Work';
   $('lang').textContent = ru ? 'EN' : 'RU';
   $('lang').setAttribute('aria-label', ru ? 'English' : 'Русский');
   for (const id of ['prev', 'next']) $(id).setAttribute('aria-label', t(id));

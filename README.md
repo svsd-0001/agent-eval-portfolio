@@ -1,6 +1,17 @@
-# Trace Keys
+# SDK tests · SV#SD
 
-**Did a retry change its idempotency key? Did two separate operations share one?** Trace Keys checks both rules in a local CSV, JSONL or JSON file. It shows the first conflicting attempts and saves a two-row example with fresh labels.
+[**Selected work**](https://svsd-0001.github.io/agent-eval-portfolio/work.html) · [Русский](https://svsd-0001.github.io/agent-eval-portfolio/work.html?lang=ru) · [Run the cases](cases/) · [CI](https://github.com/svsd-0001/agent-eval-portfolio/actions/workflows/reproduce.yml)
+
+| Case | What changed | Reproduce |
+| --- | --- | --- |
+| [Session history](https://svsd-0001.github.io/agent-eval-portfolio/work.html) | I changed the key order. The session saved 42 messages. After the fix, 12. | [Retest](cases/README.md#retest-the-fix) · [Merged fix](https://github.com/openai/openai-agents-js/pull/3216) |
+| [Review Budget](https://svsd-0001.github.io/agent-eval-portfolio/review.html) | Same 100 reviews. Count new mistakes and the better queue changes. | [Python](cases/review.py) · [Results](cases/review-results.json) |
+| [Response parsing](https://github.com/openai/openai-python/issues/4585#issuecomment-8202746077) | Both fields arrive. Only one survives parsing. | [Mock HTTP and SSE](cases/schema.py) |
+| [Upload validation](https://github.com/openai/openai-python/issues/4575#issuecomment-8219412824) | A required field accepts null. Omit it and the proposed change behaves differently on Pydantic 1 and 2. | [Compare both versions](cases/uploads.py) |
+
+## Trace Keys
+
+**One approval, two keys. Two approvals, one key.** Check both cases in a local CSV, JSONL or JSON file. Save the first conflict as a two-row example with fresh labels.
 
 [**Try the live demo**](https://svsd-0001.github.io/agent-eval-portfolio/) · [Download the offline kit](https://github.com/svsd-0001/agent-eval-portfolio/releases/download/trace-keys-v0.1.0/trace-keys-0.1.0.zip) · [Русский](TRACE-RU.md) · [CLI](#check-a-trace-without-installing-packages) · [SDK tests](#run-the-sdk-experiments) · [CI](https://github.com/svsd-0001/agent-eval-portfolio/actions/workflows/reproduce.yml)
 
@@ -203,7 +214,9 @@ Median time between tool requests over five runs on MCP 2.4.0 with a 250 ms dela
 
 [Reproduce the release comparison](https://github.com/svsd-0001/onesend-retry-after) · Separate measurements on versions 0.28.0, 0.29.0 and 0.30.0 with a control error.
 
-## OneSend
+<a id="onesend"></a>
+
+## Checkout replay
 
 [OneSend](https://github.com/svsd-0001/OneSend) compares a blind retry with a late replay after a worker crash. The public checker verifies exported records for [4,140 approval patterns under one crash schedule](https://github.com/svsd-0001/OneSend/blob/main/evidence/README.md#scope-of-the-counts).
 
