@@ -212,13 +212,13 @@ Median time between tool requests over five runs on MCP 2.4.0 with a 250 ms dela
 
 [Report #6840](https://github.com/openai/openai-agents-python/issues/6840) · [Version comparison](https://github.com/openai/openai-agents-python/issues/6840#issuecomment-7893642724) · [Maintainer’s fix](https://github.com/openai/openai-agents-python/pull/6842) · [Measurements and regression test](https://github.com/openai/openai-agents-python/pull/6842#issuecomment-7894726446)
 
-[Reproduce the release comparison](https://github.com/svsd-0001/onesend-retry-after) · Separate measurements on versions 0.28.0, 0.29.0 and 0.30.0 with a control error.
+[Reproduce the release comparison](https://github.com/svsd-0001/mcp-retry-timing) · Separate measurements on versions 0.28.0, 0.29.0 and 0.30.0 with a control error.
 
 <a id="onesend"></a>
 
 ## Checkout replay
 
-[OneSend](https://github.com/svsd-0001/OneSend) compares a blind retry with a late replay after a worker crash. The public checker verifies exported records for [4,140 approval patterns under one crash schedule](https://github.com/svsd-0001/OneSend/blob/main/evidence/README.md#scope-of-the-counts).
+[OneSend](https://github.com/svsd-0001/checkout-replay) compares a blind retry with a late replay after a worker crash. The public checker verifies exported records for [4,140 approval patterns under one crash schedule](https://github.com/svsd-0001/checkout-replay/blob/main/evidence/README.md#scope-of-the-counts).
 
 ### Lost reply
 
@@ -230,7 +230,7 @@ A Python prototype recorded an operation ID in SQLite before sending a message. 
 
 On `openai-agents@0.28.0` with one SDK retry enabled, the mock store received two requests before the first error callback. The retry arrived early for both the 3 s and 10 s delays. Both requests used the same idempotency key and returned errors.
 
-[Test and results](https://github.com/svsd-0001/onesend-retry-after) · [ACP #344](https://github.com/agentic-commerce-protocol/agentic-commerce-protocol/issues/344#issuecomment-7891762574) · [ACP #345](https://github.com/agentic-commerce-protocol/agentic-commerce-protocol/pull/345#issuecomment-7891800758)
+[Test and results](https://github.com/svsd-0001/mcp-retry-timing) · [ACP #344](https://github.com/agentic-commerce-protocol/agentic-commerce-protocol/issues/344#issuecomment-7891762574) · [ACP #345](https://github.com/agentic-commerce-protocol/agentic-commerce-protocol/pull/345#issuecomment-7891800758)
 
 ## OpenAI Cookbook
 
